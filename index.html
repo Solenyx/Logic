@@ -1,0 +1,1102 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Сигнал и шум</title>
+<meta name="claude:search" content="Обучающая игра по логике на русском языке. Нужно отделять существенные признаки от шума и собирать определения по схеме «ближайший род плюс видовое отличие». Два режима с 44 заданиями, блиц, ежедневный сигнал, журнал ошибок и награды. Темы: тёмная, светлая и новогодняя. Страница «Университет» с инфографикой «Искусство видеть суть». похоже на тренажёр или квиз.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Раскладка: одна колонка по центру, звёздное небо на заднем плане, крупные карточки заданий. */
+:root{
+  --bg:#0B0B2B; --bg2:#141443; --card:#1B1B4B; --line:#35357F;
+  --fg:#EDEBFF; --muted:#ABA6DE; --acc:#FFC857; --gold:#FFC857; --on-gold:#2A2000;
+  --cyan:#6CE5F0; --violet:#7C5CFF; --ok:#5EE0A0; --bad:#FF7A8A;
+  --star:rgba(237,235,255,.85); --pa:.5;
+  --head:'Unbounded','Trebuchet MS',system-ui,sans-serif;
+  --body:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-theme="ny"]){
+  --bg:#F3F1FF; --bg2:#E8E4FF; --card:#FFFFFF; --line:#CBC4F3;
+  --fg:#17143A; --muted:#58538F; --acc:#7A4E00; --gold:#F5B83A; --on-gold:#2A2000;
+  --cyan:#0A6F7A; --violet:#5B3FD0; --ok:#0E7A4B; --bad:#B3263D;
+  --star:rgba(91,63,208,.45); --pa:.22; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#F3F1FF; --bg2:#E8E4FF; --card:#FFFFFF; --line:#CBC4F3;
+  --fg:#17143A; --muted:#58538F; --acc:#7A4E00; --gold:#F5B83A; --on-gold:#2A2000;
+  --cyan:#0A6F7A; --violet:#5B3FD0; --ok:#0E7A4B; --bad:#B3263D;
+  --star:rgba(91,63,208,.45); --pa:.22; color-scheme:light}
+:root[data-theme="dark"]{
+  --bg:#0B0B2B; --bg2:#141443; --card:#1B1B4B; --line:#35357F;
+  --fg:#EDEBFF; --muted:#ABA6DE; --acc:#FFC857; --gold:#FFC857; --on-gold:#2A2000;
+  --cyan:#6CE5F0; --violet:#7C5CFF; --ok:#5EE0A0; --bad:#FF7A8A;
+  --star:rgba(237,235,255,.85); --pa:.5; color-scheme:dark}
+
+:root[data-theme="ny"]{
+  --bg:#0C2620; --bg2:#12382E; --card:#17463A; --line:#2F7A63;
+  --fg:#FFF6E5; --muted:#B9DCCB; --acc:#FFD76A; --gold:#FFD76A; --on-gold:#2A1A00;
+  --cyan:#8FF0D6; --violet:#E04B5A; --ok:#7CE8A8; --bad:#FF9A9A;
+  --star:rgba(255,255,255,.9); --pa:.5; color-scheme:dark}
+:root[data-theme="ny"] body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(14px + env(safe-area-inset-top,0px));z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 12px 9px,#ff5a5f 0 4px,transparent 5px) 0 env(safe-area-inset-top,0px)/48px 14px repeat-x,radial-gradient(circle at 36px 9px,#ffd76a 0 4px,transparent 5px) 0 env(safe-area-inset-top,0px)/48px 14px repeat-x;animation:tw 2s steps(2) infinite}
+@keyframes tw{50%{opacity:.55}}
+:root[data-theme="ny"]{
+  --bg:#0A1F2B; --bg2:#10303D; --card:#14394A; --line:#2F6B7C;
+  --fg:#F6FAF4; --muted:#A9CBC4; --acc:#FFD27A; --gold:#FFC857; --on-gold:#2A1E00;
+  --cyan:#9FE8D6; --violet:#E5384F; --ok:#7CE0A0; --bad:#FF9A9A;
+  --star:rgba(255,255,255,.9); --pa:.0; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);min-height:100vh;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding-block:16px 48px}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.6rem,6vw,2.3rem)} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:8px}
+.muted{color:var(--muted)} .acc{color:var(--acc)}
+.top{display:flex;align-items:center;gap:8px;padding-block:6px 14px;flex-wrap:wrap}
+.logo{font-family:var(--head);font-weight:700;font-size:.95rem;letter-spacing:.04em;display:flex;align-items:center;gap:8px;margin-right:auto;background:none;border:0;padding:6px 0}
+.logo i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--cyan),var(--violet));box-shadow:0 0 12px var(--violet)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:6px 12px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.ibtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);display:grid;place-items:center;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.btn{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:12px 18px;font-weight:600;min-height:46px}
+.btn:hover{border-color:var(--cyan)}
+.btn.pri{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.hero{padding-block:8px 18px;display:flex;flex-direction:column;gap:10px}
+.hero p{color:var(--muted);max-width:56ch}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank b{font-family:var(--head);font-size:1.05rem}
+.meter{height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:99px;transition:width .5s}
+.tile{text-align:left;display:flex;flex-direction:column;gap:6px;min-height:128px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tile:hover{border-color:var(--cyan);transform:translateY(-2px)} .tile{transition:transform .15s,border-color .15s}
+.tile h3{color:var(--acc)} .tile small{color:var(--muted);font-size:.85rem}
+.tile .big{margin-top:auto;font-size:.85rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.sec{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px}
+.sec h2{color:var(--acc)} .sec span{color:var(--muted);font-size:.85rem}
+.planet{--h:260;width:44px;height:44px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,hsl(var(--h) 90% 78%),hsl(var(--h) 70% 45%) 55%,hsl(var(--h) 60% 22%));box-shadow:0 0 16px hsl(var(--h) 80% 55% /.45)}
+.mis{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.mis:hover{border-color:var(--cyan)}
+.mis b{display:block;overflow-wrap:anywhere}
+.stars{letter-spacing:.12em;font-size:.95rem;color:var(--line)} .stars .on{color:var(--gold)}
+.play-head{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.play-head .t{flex:1;min-width:0;font-family:var(--head);font-size:.9rem;overflow-wrap:anywhere}
+.prog{height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
+.prog>i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.ctx{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ctx .k{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+.ctx .n{font-family:var(--head);font-size:1.25rem}
+.ctx .d{color:var(--muted)}
+.q{font-size:1.2rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.q small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ans{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:14px;padding:14px;min-height:76px;transition:border-color .15s,background .15s,transform .15s}
+.ans b{font-family:var(--head);font-size:1rem} .ans span{font-size:.82rem;color:var(--muted)}
+.ans:not([disabled]):hover{border-color:var(--cyan);transform:translateY(-1px)}
+.ans.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg2))}
+.ans.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg2))}
+.ans.dim{opacity:.55}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;flex-direction:column;gap:4px;text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:14px;padding:13px 14px}
+.opt:not([disabled]):hover{border-color:var(--cyan)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg2))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg2))}
+.opt .lab{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.opt.ok .lab{color:var(--ok)} .opt.no .lab{color:var(--bad)} .opt .lab.m{color:var(--muted)}
+.opt .w{font-size:.88rem;color:var(--muted)}
+.fb{margin-top:16px;border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.fb.ok{border-color:var(--ok)} .fb.no{border-color:var(--bad)}
+.fb b{font-family:var(--head);font-size:.95rem} .fb.ok b{color:var(--ok)} .fb.no b{color:var(--bad)}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.zone{border-radius:14px;padding:10px;min-height:72px;display:flex;flex-direction:column;gap:6px;font-size:.82rem}
+.zone h3{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.zone.core{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)} .zone.core h3{color:var(--acc)}
+.zone.noise{border:2px dashed var(--line)} .zone.noise h3{color:var(--muted)}
+.cp{border-radius:8px;padding:5px 8px;background:var(--bg2);border:1px solid var(--line);overflow-wrap:anywhere;animation:pop .35s}
+.zone.core .cp{border-color:var(--gold)} .zone.noise .cp{opacity:.6;text-decoration:line-through;text-decoration-color:var(--muted)}
+.cp.x{border-color:var(--bad)!important}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.defn{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:1.02rem;overflow-wrap:anywhere}
+.defn .g{color:var(--acc);font-weight:600} .defn .d{color:var(--cyan);font-weight:600} .defn .e{color:var(--muted)}
+.hint{margin-top:10px;font-size:.88rem;color:var(--cyan)}
+.timer{height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;flex:1}
+.timer>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--bad),var(--gold));transition:width .25s linear}
+.combo{font-family:var(--head);color:var(--acc);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.res{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.res .stars{font-size:2.2rem}
+.res .score{font-family:var(--head);font-size:1.6rem}
+.res .xp{color:var(--acc);font-weight:600}
+.mist{text-align:left;width:100%;display:flex;flex-direction:column;gap:8px}
+.mist div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem;overflow-wrap:anywhere}
+.mist b{color:var(--bad)}
+.bd{display:flex;gap:12px;align-items:flex-start}
+.bd .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--head);background:var(--bg2);border:1px solid var(--line);flex:none;color:var(--muted)}
+.bd.on .ic{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.bd.off{opacity:.6}
+.bd p{font-size:.88rem;color:var(--muted)}
+.jr{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg2)}
+.jr small{color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(5,5,25,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal{max-width:560px;width:100%;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.modal ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--gold);color:var(--on-gold);border-radius:14px;padding:12px 16px;font-weight:600;max-width:90vw;text-align:center;animation:pop .3s}
+.nar{max-width:720px;margin:0 auto}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start;margin-top:6px}
+.camp{display:flex;gap:16px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;transition:border-color .15s,transform .15s}
+.camp:hover{border-color:var(--gold);transform:translateY(-2px)}
+.camp .planet{width:64px;height:64px}
+.camp .ct{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.camp h3{font-size:1.15rem;color:var(--acc)} .camp small{color:var(--muted);font-size:.9rem}
+.camp .big{font-size:.85rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.uni{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
+.uni .k{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.uni h2{color:var(--acc)} .uni p{font-size:.9rem}
+.xray{position:relative;aspect-ratio:360/320;width:100%;max-width:560px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.xray.mini{aspect-ratio:160/320;max-width:130px}
+.xray svg{display:block;width:100%;height:100%}
+.xray .a,.xray .b{position:absolute;inset:0}
+.xray .b{clip-path:inset(0 0 0 var(--x,50%))}
+.xray .scan{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.sl{display:flex;flex-direction:column;gap:6px;max-width:560px;margin:14px auto 0;font-size:.85rem;color:var(--muted)}
+.sl input{width:100%;accent-color:var(--gold);height:28px}
+.les{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.les p{margin-top:6px;font-size:.9rem}
+.ev2{display:flex;flex-direction:column;gap:14px}
+.ev{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.evi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;flex:1;min-width:110px}
+.evi svg{width:56px;height:56px} .evi small{color:var(--muted);font-size:.75rem}
+.evf{width:36px;color:var(--cyan);flex:none} .evf svg{width:36px;height:36px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:820px){.cols{grid-template-columns:1fr}.uni{position:static}}
+
+.wrap{max-width:980px}
+.s-play,.s-result,.s-journal,.s-awards,.s-settings,.s-uni{max-width:760px;margin-inline:auto}
+.chipb:hover{border-color:var(--cyan)}
+.hubcols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.camps{display:grid;gap:12px}
+.camp{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:18px;align-items:center;transition:transform .15s,box-shadow .15s}
+.camp:hover{transform:translateY(-2px);box-shadow:0 6px 28px color-mix(in srgb,var(--gold) 28%,transparent)}
+.camp .planet.big{width:72px;height:72px}
+.camp .ct{display:flex;flex-direction:column;gap:6px;min-width:0}
+.camp b{font-family:var(--head);font-size:1.25rem;color:var(--acc)}
+.camp .cd2{color:var(--muted);font-size:.92rem}
+.camp .cs{font-size:.85rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.camp .go{grid-column:1/-1;justify-self:end;font-weight:600;color:var(--on-gold);background:var(--gold);border-radius:10px;padding:8px 14px}
+.tag{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+.side{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .15s,border-color .15s}
+.side:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.side h3{font-size:1.15rem;color:var(--acc)} .side>span{color:var(--muted);font-size:.9rem}
+.side .big{color:var(--cyan);font-size:.88rem;margin-top:4px}
+.side.uni{background:linear-gradient(160deg,var(--card),var(--bg2))}
+.profcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.embcard{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.emb{--rx:0deg;--ry:0deg;width:min(100%,280px);aspect-ratio:1;cursor:pointer;transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s;border-radius:50%;touch-action:manipulation}
+.emb.pulse{animation:emp .6s}
+@keyframes emp{40%{transform:perspective(700px) scale(1.12)}}
+.embsvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--gold) 45%,transparent))}
+.embsvg.lk{filter:grayscale(1) brightness(.6);opacity:.7}
+.embsvg .ring{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 5}
+.embsvg .sat{fill:var(--cyan)} .embsvg .sat.b{fill:var(--gold)}
+.embsvg .orb{transform-box:view-box;transform-origin:120px 120px;animation:spin linear infinite}
+.embsvg .ray{stroke:var(--gold);stroke-width:3;stroke-linecap:round;opacity:.8}
+.embsvg .dust{fill:var(--muted);animation:drift 3s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(8px)}}
+.rname{color:var(--acc)} .rdesc{max-width:34ch;min-height:3em}
+.xpbig{font-family:var(--head);font-size:1.8rem;font-variant-numeric:tabular-nums}
+.embcard .meter{width:100%}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.rung{display:flex;gap:12px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);opacity:.6}
+.rung.on{opacity:1} .rung.sel{border-color:var(--gold);opacity:1}
+.rung .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--muted);flex:none}
+.rung.on .dot{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.rung small{display:block;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2)}
+.stats b{display:block;font-family:var(--head);font-size:1.1rem;color:var(--acc)} .stats small{color:var(--muted)}
+.xr{position:relative;aspect-ratio:360/260;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.xr .l{position:absolute;inset:0;width:100%;height:100%}
+.xr .bp{clip-path:inset(0 0 0 var(--p))}
+.xl{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.xr .lb{fill:#fff;stroke:#c9c0ac} .xr .lt{fill:#3a3326;font-size:9.5px;font-family:var(--body)} .xr .cl{stroke:#8d836c;stroke-width:1.2} .xr .cd{fill:#8d836c}
+.xr .bp .lb{fill:#0B1B3A;stroke:#6CE5F0} .xr .bp .lt{fill:#EDEBFF} .xr .bp .cl{stroke:#6CE5F0} .xr .bp .cd{fill:#6CE5F0}
+#xrr{width:100%;margin-top:12px;accent-color:var(--gold);height:28px}
+.xcap{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.85rem;color:var(--muted);margin-top:6px}
+.fun{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg2);display:flex;flex-direction:column;gap:10px}
+.fn{font-family:var(--head);color:var(--acc)}
+.drop{display:flex;flex-wrap:wrap;gap:6px}.drop span{font-size:.78rem;padding:3px 8px;border-radius:99px;border:1px dashed var(--line);color:var(--muted);text-decoration:line-through}
+.keep{display:flex;flex-direction:column;gap:2px}.keep small{color:var(--cyan);text-transform:uppercase;letter-spacing:.1em;font-size:.7rem}.keep b{font-family:var(--head)}.keep span{font-size:.88rem;color:var(--muted)}
+.verd{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:12px}.verd .bad{color:var(--bad)}.verd .okc{color:var(--ok)}
+.steps{margin:10px 0 14px;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);border-color:transparent}
+#garland{display:none}
+:root[data-theme="ny"] #garland{display:block;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:26px;z-index:3;pointer-events:none;
+  background:radial-gradient(circle at 12px 15px,#ff5468 0 5px,transparent 6px),radial-gradient(circle at 42px 15px,#ffd166 0 5px,transparent 6px),radial-gradient(circle at 72px 15px,#4fe3a3 0 5px,transparent 6px),radial-gradient(circle at 102px 15px,#6cc8ff 0 5px,transparent 6px),linear-gradient(var(--line),var(--line));
+  background-size:120px 26px,120px 26px,120px 26px,120px 26px,100% 2px;background-position:0 0,0 0,0 0,0 0,0 4px;background-repeat:repeat-x;animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.65}to{opacity:1}}
+:root[data-theme="ny"] .wrap{padding-top:34px}
+@media (max-width:760px){.hubcols,.profcols{grid-template-columns:1fr}}
+@media (max-width:420px){.xcap{grid-template-columns:1fr}}
+.s-uni{max-width:1000px}
+.ig{background:#f4f3ee;color:#1b1b1b;border:1px solid #cfcfc8;border-radius:14px;overflow:hidden;font-family:Arial,'Helvetica Neue',var(--body),sans-serif}
+.igh{padding:22px 24px 16px}.igh h2{font-family:inherit;font-weight:500;font-size:clamp(1.3rem,3.6vw,2.1rem);line-height:1.15;margin-bottom:10px;text-wrap:balance}
+.igh p{font-size:clamp(.88rem,1.6vw,1.05rem);color:#2b2b2b;max-width:70ch}
+.igrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #cfcfc8;border-bottom:1px solid #cfcfc8}
+.igp{display:flex;flex-direction:column;padding:14px 0 14px;min-width:0;position:relative}
+.igp+.igp{border-left:1px solid #cfcfc8}
+.igp h3{font-family:inherit;font-weight:700;font-size:1.02rem;text-align:center;padding:4px 10px 0}
+.igp.p1{background:#f4f3ee}.igp.p3{background:#14202e;color:#fff;border-left-color:#2a3c52}
+.igp.p3 h3{color:#fff}
+.igp.p2{background:linear-gradient(90deg,#f4f3ee 50%,#14202e 50%)}
+.igp h3.split{background:linear-gradient(90deg,#1b1b1b 50%,#fff 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.igsvg{width:100%;height:auto;display:block}
+.igc{fill:#fff;stroke:#c9c9c4}.igct{font-size:14.5px;fill:#333;font-family:Arial,sans-serif}
+.igl path{stroke:#6d6d6d;stroke-width:1.3;fill:none}.igl2 path{stroke:#9fb3c8;stroke-width:1.3;fill:none}
+.igw{font-size:14.5px;fill:#e6edf5;font-family:Arial,sans-serif}
+.igp .cap{font-size:.84rem;line-height:1.4;padding:6px 16px 4px;margin-top:auto}
+.igp.p3 .cap{color:#dfe7f0}
+.igev{border-bottom:1px solid #cfcfc8}
+.evh{background:#e8e8e3;text-align:center;font-weight:700;font-size:.9rem;padding:8px;letter-spacing:.03em;border-bottom:1px solid #cfcfc8}
+.evg{display:grid;grid-template-columns:1fr 1fr}.evg .evc+.evc{border-left:1px solid #cfcfc8}
+.evc{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap;min-width:0}
+.igi{width:72px;height:58px;flex:none;display:block}
+.evt{display:flex;flex-direction:column;min-width:0}.evt small{font-size:.85rem;color:#333}.evt b{font-size:1.02rem}
+.igf{width:84px;height:42px;flex:none}
+.igkey{display:flex;gap:14px;align-items:center;padding:14px 20px;margin:0}
+.igkey p{font-size:.9rem;line-height:1.4;color:#222}.igk{width:34px;height:34px;flex:none}
+@media (max-width:760px){.igrow{grid-template-columns:1fr}.igp+.igp{border-left:0;border-top:1px solid #cfcfc8}.evg{grid-template-columns:1fr}.evg .evc+.evc{border-left:0;border-top:1px solid #cfcfc8}}
+/* эмблемы рангов */
+.embsvg{--rc:#fff}
+.embsvg .cloud{fill:var(--rc);opacity:.14;animation:drift 6s ease-in-out infinite alternate}.embsvg .cloud.c2{animation-delay:-3s}
+.embsvg .dust{fill:var(--rc);animation:drift 3s ease-in-out infinite alternate}
+.embsvg .glow{transform-box:view-box;transform-origin:120px 120px;animation:pul 3s ease-in-out infinite}
+.embsvg .flare{transform-box:view-box;transform-origin:120px 120px;animation:pul 2.4s ease-in-out infinite}
+.embsvg .spk{fill:#ffd27a;animation:fly 2.6s ease-out infinite}
+.embsvg .pstar{transform-box:view-box;transform-origin:120px 120px;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;animation:pul 3.2s ease-in-out infinite}
+.embsvg .pstar2{fill:rgba(255,255,255,.55);transform-box:view-box;transform-origin:120px 120px;animation:spin 30s linear infinite}
+.embsvg .spin{transform-box:view-box;transform-origin:120px 120px;animation:spin 14s linear infinite}
+.embsvg .spin.slow{animation-duration:24s}.embsvg .spin.vslow{animation-duration:60s}.embsvg .rev{animation-direction:reverse}
+.embsvg .bgd{fill:var(--rc);opacity:.5}
+.embsvg .edge{stroke:var(--rc);stroke-width:2;stroke-dasharray:90;stroke-dashoffset:90;animation:draw 6s ease-in-out infinite}
+.embsvg .tw{fill:#fff;animation:twk 2.2s ease-in-out infinite}
+.embsvg .flare2{fill:#fff;opacity:.9}
+.embsvg .tick{stroke:var(--rc);stroke-width:2;stroke-linecap:round}
+.embsvg .dring{fill:none;stroke:var(--rc);stroke-width:1.4;stroke-dasharray:3 6;transform-box:view-box;transform-origin:120px 120px;animation:spin 40s linear infinite reverse}
+.embsvg .arc{fill:none;stroke-width:3;stroke-linecap:round}
+.embsvg .lid{fill:rgba(255,233,168,.14);stroke:var(--rc);stroke-width:2.5}
+.embsvg .eye{transform-box:view-box;transform-origin:120px 120px;animation:blink 6s infinite}
+.embsvg .sat{fill:#6CE5F0}.embsvg .sat.b{fill:#FF7A8A}
+@keyframes pul{50%{transform:scale(1.08)}}
+@keyframes fly{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes draw{0%,10%{stroke-dashoffset:90}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-90}}
+@keyframes twk{50%{opacity:.35}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+.embcard .meter>i{background:var(--rc)}
+.rname{color:var(--rc)!important}
+.mini{width:46px;height:46px;flex:none;display:block}.mini .embsvg{width:100%;height:100%;filter:none}
+.rung{border-left:4px solid var(--rc)}.rung.sel{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc)}
+.xr{aspect-ratio:420/440;max-width:520px;margin-inline:auto}#xrr{display:block;max-width:520px;margin-inline:auto}.xcap{max-width:520px;margin-inline:auto}
+.side.uni{padding:0;overflow:hidden;gap:0}.side.uni .scene{width:100%;height:auto;display:block}.side.uni .sb{display:flex;flex-direction:column;gap:8px;padding:14px 18px 18px;color:var(--muted);font-size:.9rem}
+.scene .hor{fill:var(--card);stroke:var(--cyan);stroke-opacity:.45}.scene .bld{fill:var(--bg2);stroke:var(--acc);stroke-width:1.4;stroke-linejoin:round}.scene .bld rect{stroke-width:1}
+.scene .win{fill:var(--gold);animation:twk 3s ease-in-out infinite}.scene .cap{fill:var(--gold);stroke:var(--on-gold);stroke-width:.8;stroke-linejoin:round}
+.scene .pin{fill:var(--cyan)}.scene .pin circle{fill:var(--bg)}.scene .tws{fill:var(--star);animation:twk 2.6s ease-in-out infinite}
+.side.uni:hover .cap{transform:translateY(-3px)}.scene .cap{transition:transform .25s}
+.rung.locked{opacity:.75;border-left-color:var(--line);cursor:not-allowed}.rung.locked .lockic{display:grid;place-items:center;border-radius:12px;background:var(--card);color:var(--muted)}.lockic svg{width:24px;height:24px}
+@media (max-width:420px){.two,.zones{grid-template-columns:1fr}.wrap{padding-block:10px 40px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.nomo *{animation:none!important;transition:none!important}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="garland" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="top" id="top"></div>
+  <main id="view"></main>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+<div id="layer"></div>
+<script>
+// Банк заданий. Режим 1: «Удали признак». Режим 2: «Сборка понятия».
+const KIND={ok:'Верно',far:'Слишком далёкий род',alien:'Чужой род',narrow:'Слишком узко',wide:'Слишком широко',noise:'Несущественный признак',circle:'Порочный круг'};
+const GWHY={far:'Верно по смыслу, но это не ближайший род: между ним и понятием есть промежуточный род.',alien:'Понятие не относится к этому роду.',narrow:'Это вид, а не род: часть предметов понятия в него не входит.'};
+const LEVELS={1:'Ближняя орбита',2:'Средняя орбита',3:'Дальний космос'};
+
+const M1=[
+// ---------- Уровень 1 ----------
+{id:'umbrella',lv:1,name:'Зонт',fn:{ok:'Защищать человека от дождя и солнца',bad:['Освещать дорогу в темноте','Переносить вещи']},items:[
+['Купол, который задерживает воду и свет',1,'Без купола нечем защищать: именно он задерживает воду и свет.'],
+['Каркас, который раскрывает и держит купол',1,'Без каркаса купол не раскрыть и не удержать над головой.'],
+['Чёрный цвет',0,'Цвет не влияет на защиту: зонт любого цвета остаётся зонтом.'],
+['Открывается кнопкой',0,'Бывают зонты с ручным открыванием. Способ открытия не определяет зонт.'],
+['Деревянная ручка',0,'Материал ручки не важен: главное, что зонт можно держать.'],
+['Чехол в комплекте',0,'Чехол нужен для хранения. На защиту от дождя он не влияет.']]},
+{id:'key',lv:1,name:'Ключ',fn:{ok:'Открывать и запирать замок',bad:['Измерять размер замка','Украшать дверь']},items:[
+['Форма или код, совпадающие с механизмом замка',1,'Без совпадения с механизмом замок не откроется.'],
+['Способен привести механизм в действие (повернуть, нажать, ввести код)',1,'Если ключ не может привести механизм в действие, он не выполняет функцию.'],
+['Латунь как материал',0,'Бывают стальные и пластиковые ключи. Конкретный металл не важен.'],
+['Серебристый цвет',0,'Цвет не влияет на работу замка.'],
+['Брелок на кольце',0,'Брелок добавляет удобство, но замок откроется и без него.'],
+['Гравировка с номером',0,'Номер помогает различать ключи, но не нужен для открывания.']]},
+{id:'alarm',lv:1,name:'Будильник',fn:{ok:'Разбудить человека в заданное время',bad:['Измерять температуру в комнате','Освещать комнату']},items:[
+['Отсчитывает время',1,'Без отсчёта времени нельзя знать, когда будить.'],
+['Подаёт сигнал в заданный момент',1,'Без сигнала это просто часы: будить нечем.'],
+['Круглый корпус',0,'Форма корпуса не влияет на работу.'],
+['Два металлических звонка сверху',0,'Бывают электронные будильники с писком или мелодией.'],
+['Подсветка циферблата',0,'Удобно ночью, но будильник работает и без неё.'],
+['Стоит на тумбочке',0,'Место, где стоит предмет, не входит в его суть.']]},
+{id:'backpack',lv:1,name:'Рюкзак',fn:{ok:'Носить вещи на спине, освободив руки',bad:['Согревать в холод','Защищать голову от удара']},items:[
+['Вместилище для вещей',1,'Без вместилища носить нечего.'],
+['Лямки, чтобы носить на спине',1,'Без лямок это сумка или мешок, а не рюкзак.'],
+['Чёрный цвет',0,'Цвет не влияет на назначение.'],
+['Брелок на молнии',0,'Украшение. Функция от него не зависит.'],
+['Объём 20 литров',0,'Бывают рюкзаки любого объёма. Конкретная цифра не важна.'],
+['Нагрудный ремень',0,'Дополнение для удобства. Есть рюкзаки без него.']]},
+{id:'fridge',lv:1,name:'Холодильник',fn:{ok:'Хранить продукты при низкой температуре',bad:['Нагревать пищу','Мыть посуду']},items:[
+['Теплоизолированная камера',1,'Без изоляции холод не удержать.'],
+['Холодильная установка, отводящая тепло',1,'Без неё камера не охлаждается: получится обычный шкаф.'],
+['Белый корпус',0,'Бывают любого цвета.'],
+['Магниты на дверце',0,'Это украшение владельца. Функции они не касаются.'],
+['Две камеры вместо одной',0,'Бывают однокамерные холодильники.'],
+['Стоит на кухне',0,'Место в доме не определяет предмет.']]},
+{id:'door',lv:1,name:'Дверь',fn:{ok:'Закрывать и открывать проём',bad:['Освещать помещение','Измерять высоту комнаты']},items:[
+['Подвижное полотно, закрывающее проём',1,'Без полотна нечем закрыть проём.'],
+['Петли или направляющие, позволяющие открывать',1,'Без них полотно не движется: получится стена или заглушка.'],
+['Дерево как материал',0,'Двери делают из металла, стекла, пластика.'],
+['Коричневая окраска',0,'Цвет не влияет на назначение.'],
+['Глазок',0,'Дополнение. Есть двери без него.'],
+['Табличка с номером квартиры',0,'Информация на двери не входит в её суть.']]},
+{id:'hammer',lv:1,name:'Молоток',fn:{ok:'Наносить удар по другому предмету',bad:['Резать материалы','Измерять длину']},items:[
+['Тяжёлая головка (боёк)',1,'Удар получается за счёт массы бойка.'],
+['Рукоять, позволяющая размахнуться',1,'Без рукояти не создать силу удара: получится просто металлический брусок.'],
+['Деревянная рукоять',0,'Рукоять бывает стальной и пластиковой.'],
+['Красная резиновая накладка',0,'Накладка удобна для руки. Функция от неё не зависит.'],
+['Гвоздодёр на обратной стороне',0,'Есть молотки без гвоздодёра, например кузнечные.'],
+['Масса ровно 500 граммов',0,'Конкретная масса не важна. Нужна тяжёлая головка вообще.']]},
+{id:'glasses',lv:1,name:'Очки',fn:{ok:'Исправлять или защищать зрение',bad:['Освещать путь в темноте','Согревать лицо']},items:[
+['Линзы перед глазами',1,'Без линз нечего исправлять или защищать.'],
+['Оправа, удерживающая линзы перед глазами',1,'Без оправы линзы придётся держать руками: это лупа.'],
+['Чёрная оправа',0,'Цвет оправы не влияет на функцию.'],
+['Футляр для хранения',0,'Нужен для хранения. В очках его нет.'],
+['Круглая форма линз',0,'Линзы бывают любой формы.'],
+['Силиконовые кончики дужек',0,'Удобство, без них очки остаются очками.']]},
+{id:'bottle',lv:1,name:'Бутылка',fn:{ok:'Удерживать жидкость и позволять направленно её переливать',bad:['Измерять объём жидкости','Нагревать жидкость']},items:[
+['Ёмкость, в которой находится жидкость',1,'Без ёмкости нечему удерживать жидкость.'],
+['Узкое отверстие для направленного переливания',1,'Именно оно отличает бутылку от стакана или миски.'],
+['Название бренда на этикетке',0,'Бренд принадлежит одной вещи. На класс «бутылка» он не влияет.'],
+['Особый рельеф пластика',0,'Рельеф бывает разным или его нет. Функция не меняется.'],
+['Царапина на боку',0,'Случайная деталь единичной вещи.'],
+['Блики света на поверхности',0,'Блики зависят от освещения, а не от бутылки.'],
+['Прозрачный пластик',0,'Бывают стеклянные и металлические бутылки.']]},
+// ---------- Уровень 2 ----------
+{id:'laptop',lv:2,name:'Ноутбук',fn:{ok:'Выполнять вычисления и работать с программами, будучи переносным',bad:['Только хранить бумажные документы','Только показывать время']},items:[
+['Процессор и память',1,'Без них нет вычислений: это не компьютер.'],
+['Встроенные экран и клавиатура',1,'Именно они делают компьютер переносным и цельным: отличие от системного блока.'],
+['Серебристый корпус',0,'Цвет не влияет на функцию.'],
+['Наклейки на крышке',0,'Это личное украшение владельца.'],
+['Цена 90 000 рублей',0,'Цена не входит в природу предмета.'],
+['Диагональ экрана 15,6 дюйма',0,'Бывают ноутбуки с другой диагональю.'],
+['Царапина на корпусе',0,'Случайный дефект. Ноутбук остаётся ноутбуком.']]},
+{id:'axe',lv:2,name:'Топор',fn:{ok:'Рубить древесину',bad:['Пилить доски','Измерять расстояние']},items:[
+['Тяжёлое клиновидное лезвие',1,'Клин и масса лезвия раскалывают древесину.'],
+['Рукоять (топорище)',1,'Без рукояти не размахнуться: получится клин без возможности рубить.'],
+['Берёзовое топорище',0,'Порода дерева не важна.'],
+['Красная краска на рукояти',0,'Цвет не влияет на рубку.'],
+['Клеймо производителя',0,'Информация о производителе не входит в суть.'],
+['Ржавчина на обухе',0,'Случайное состояние. Предмет остаётся топором.'],
+['Масса 1,2 килограмма',0,'Бывают топоры других масс. Конкретная цифра не важна.']]},
+{id:'car',lv:2,name:'Автомобиль',fn:{ok:'Перевозить людей и грузы по дорогам с собственным двигателем',bad:['Перевозить по рельсам по расписанию','Перевозить по воздуху']},items:[
+['Собственный двигатель',1,'Без двигателя это прицеп или повозка.'],
+['Колёса',1,'Автомобиль едет по дорогам на колёсах.'],
+['Кузов или салон для людей и груза',1,'Без кузова или салона нечего перевозить.'],
+['Бензиновый двигатель',0,'Есть электрические и дизельные автомобили.'],
+['Красный цвет',0,'Цвет не влияет на назначение.'],
+['Кожаный салон',0,'Отделка салона не определяет автомобиль.'],
+['Вмятина на бампере',0,'Случайный дефект.']]},
+{id:'bike',lv:2,name:'Велосипед',fn:{ok:'Перемещать человека силой его ног',bad:['Перевозить грузы с помощью мотора','Измерять скорость ветра']},items:[
+['Колёса',1,'Колёса позволяют катиться, это основа движения.'],
+['Педали с передачей на колесо',1,'Педали превращают силу ног в движение.'],
+['Руль',1,'Без руля нельзя управлять направлением.'],
+['Амортизаторы',0,'Есть велосипеды без амортизации.'],
+['Звонок на руле',0,'Дополнение. На езду не влияет.'],
+['Багажная корзина',0,'Дополнение владельца.'],
+['Зелёная рама',0,'Цвет рамы не влияет на функцию.']]},
+{id:'phone',lv:2,name:'Смартфон',fn:{ok:'Связываться с людьми и запускать приложения',bad:['Только печатать документы','Только измерять давление']},items:[
+['Модуль мобильной связи',1,'Без него это не телефон.'],
+['Операционная система, запускающая приложения',1,'Именно она отличает смартфон от простого телефона.'],
+['Силиконовый чехол',0,'Защита от ударов. Смартфон работает и без него.'],
+['Три камеры',0,'Число камер не определяет смартфон.'],
+['Чёрный корпус',0,'Цвет не влияет на функцию.'],
+['Фотография на заставке',0,'Личные настройки владельца.'],
+['Цена 60 000 рублей',0,'Цена не входит в природу предмета.']]},
+{id:'book',lv:2,name:'Печатная книга',fn:{ok:'Хранить и передавать читателю напечатанный текст и изображения',bad:['Освещать помещение','Измерять время']},items:[
+['Текст или изображения, нанесённые печатью',1,'Без печатного содержания это пустая тетрадь или рукопись.'],
+['Листы, скреплённые в блок',1,'Скреплённые листы делают из записей именно книгу.'],
+['Твёрдый переплёт',0,'Бывают книги в мягкой обложке.'],
+['Закладка внутри',0,'Закладка не часть книги: её кладёт читатель.'],
+['Автограф автора на титуле',0,'Автограф ценен для владельца, но не входит в суть книги.'],
+['Пожелтевшие страницы',0,'Следы времени. Книга остаётся книгой.'],
+['Тираж 5000 экземпляров',0,'Количество экземпляров не меняет природу предмета.']]},
+{id:'plane',lv:2,name:'Самолёт',fn:{ok:'Летать, перемещаясь по воздуху за счёт крыла и тяги двигателя',bad:['Перевозить по рельсам','Строить дороги']},items:[
+['Неподвижное крыло, создающее подъёмную силу',1,'Крыло удерживает самолёт в воздухе. Без него это не самолёт.'],
+['Двигатель, создающий тягу',1,'Без двигателя самолёт не разгонится. Без тяги получится планер.'],
+['Раскраска авиакомпании',0,'Окраска не влияет на полёт.'],
+['Реактивный двигатель',0,'Есть и винтовые самолёты. Тип двигателя не важен.'],
+['180 пассажирских кресел',0,'Число мест не определяет самолёт.'],
+['Серийный номер на борту',0,'Номер нужен учёту, а не полёту.']]},
+{id:'scales',lv:2,name:'Весы',fn:{ok:'Определять массу предмета',bad:['Определять температуру воздуха','Определять скорость предмета']},items:[
+['Платформа или чаша для груза',1,'Без неё нечего взвешивать.'],
+['Механизм измерения со шкалой или дисплеем',1,'Без измерения и показаний получится просто подставка.'],
+['Белый корпус',0,'Цвет не влияет на измерение.'],
+['Предел взвешивания 5 килограммов',0,'Бывают весы с любым пределом.'],
+['Резиновые ножки',0,'Устойчивость удобна, но не входит в суть.'],
+['Питание от батарейки',0,'Механические весы работают без батарейки.']]},
+// ---------- Уровень 3 ----------
+{id:'law',lv:3,name:'Закон (юридический)',fn:{ok:'Устанавливать общеобязательные правила, обеспеченные силой государства',bad:['Объяснять причины природных явлений','Развлекать читателей']},items:[
+['Общеобязательное правило поведения',1,'Правило для всех, а не совет. В этом суть закона.'],
+['Принят государственным органом и обеспечен принуждением государства',1,'Без государственного принятия и принуждения это просто норма или традиция.'],
+['Текст занимает 40 страниц',0,'Объём не определяет закон.'],
+['Известен автор законопроекта',0,'Закон от автора не зависит: он принят органом власти.'],
+['Название закона',0,'Название лишь помогает ссылаться на документ.'],
+['Дата принятия',0,'Дата отличает один закон от другого, но не делает документ законом.']]},
+{id:'language',lv:3,name:'Язык',fn:{ok:'Позволять людям обмениваться мыслями',bad:['Измерять расстояния','Хранить еду']},items:[
+['Система знаков',1,'Знаки передают значения. Без них нет языка.'],
+['Правила соединения знаков (грамматика)',1,'Без правил набор знаков не передаёт мысль.'],
+['Общий для группы людей',1,'Язык, понятный только одному человеку, не служит для обмена мыслями.'],
+['Есть письменность',0,'Есть языки без письменности, они остаются языками.'],
+['На нём говорят миллионы людей',0,'Число носителей не определяет язык.'],
+['Изучается в школе',0,'Это способ передачи языка, но не его суть.'],
+['Алфавит из 33 букв',0,'У разных языков разные алфавиты.']]},
+{id:'theorem',lv:3,name:'Теорема',fn:{ok:'Устанавливать математическую истину, подтверждённую доказательством',bad:['Описывать правила игры','Давать совет по жизни']},items:[
+['Утверждение о математических объектах',1,'Теорема всегда что-то утверждает.'],
+['Для утверждения есть доказательство',1,'Без доказательства это гипотеза, а не теорема.'],
+['Названа именем математика',0,'Названия людей даются для удобства. Теорема остаётся теоремой и без имени.'],
+['Доказательство занимает три страницы',0,'Длина доказательства не важна.'],
+['К теореме есть рисунок',0,'Рисунок помогает понять, но не обязателен.'],
+['Изучается в 8 классе',0,'Время изучения не входит в суть.']]},
+{id:'contract',lv:3,name:'Договор',fn:{ok:'Закреплять согласованные права и обязанности сторон',bad:['Определять скорость','Сообщать погоду']},items:[
+['Согласие двух или более сторон',1,'Без согласия сторон есть приказ, а не договор.'],
+['Порождает права и обязанности',1,'Договор нужен именно для этого.'],
+['Письменная форма',0,'Бывают устные договоры.'],
+['Печать организации',0,'Печать может не требоваться.'],
+['Подписан в офисе',0,'Место подписания не меняет суть договора.'],
+['Занимает десять страниц',0,'Объём не определяет договор.']]},
+{id:'friendship',lv:3,name:'Дружба',fn:{ok:'Давать людям близкую связь, основанную на доверии и взаимопомощи',bad:['Давать власть над людьми','Выплачивать зарплату']},items:[
+['Добровольная связь',1,'Дружбу нельзя навязать или купить.'],
+['Взаимные симпатия и доверие',1,'Без взаимности и доверия это знакомство или одностороннее чувство.'],
+['Готовность помогать друг другу',1,'Помощь в трудный момент часть сути дружбы.'],
+['Одинаковый возраст',0,'Друзья бывают разного возраста.'],
+['Общее хобби',0,'Друзья могут увлекаться разным.'],
+['Знакомы со школы',0,'Друзья могут познакомиться где угодно, а не только в школе.'],
+['Видятся каждый день',0,'Частота встреч не определяет дружбу.']]},
+{id:'success',lv:3,name:'Успех',fn:{ok:'Показывать, что цель достигнута и оценена по какой-то мерке',bad:['Измерять физические величины','Предсказывать погоду']},items:[
+['Желаемая цель достигнута',1,'Без достижения цели есть только попытка или мечта.'],
+['Результат оценивается по мерке (своей или общественной)',1,'Успех существует только относительно мерки. Одна и та же цель для разных людей успех или нет.'],
+['Много денег',0,'Деньги лишь одна из возможных мерок. Успех бывает в учёбе, творчестве, спорте.'],
+['Это заметно окружающим',0,'Успех может быть личным, о нём никто не знает.'],
+['Пришёл быстро',0,'Скорость не входит в суть.'],
+['Связан с карьерой',0,'Успех бывает и вне работы.']]},
+{id:'status',lv:3,name:'Статус',fn:{ok:'Определять положение человека среди других людей',bad:['Определять вес человека','Хранить данные на диске']},items:[
+['Положение человека в группе или обществе',1,'Статус всегда про место среди других.'],
+['Зависит от признания и оценки окружающих',1,'Без оценки окружающих положение не закрепляется. Статус существует только в глазах других.'],
+['Название должности на визитке',0,'Должность лишь один из способов проявления статуса.'],
+['Дорогая одежда или машина',0,'Это символы, которые люди связывают со статусом. Они не сам статус.'],
+['Записан в документе',0,'Многие статусы нигде не записаны.'],
+['Считается высоким',0,'Статус бывает и низким. Высота не определяет понятие.']]},
+{id:'museum',lv:3,name:'Музей',fn:{ok:'Сохранять и показывать людям предметы культурной или научной ценности',bad:['Продавать товары','Обучать профессии']},items:[
+['Собрание предметов культурной или научной ценности',1,'Без коллекции музей не существует.'],
+['Показывает собрание посетителям',1,'Закрытое хранилище предметов (фондохранилище) не музей: оно не служит показу людям.'],
+['Находится в столице',0,'Музеи есть в любом городе.'],
+['Вход платный',0,'Есть бесплатные музеи.'],
+['Размещён в старинном здании',0,'Здание бывает любым.'],
+['Есть сувенирный магазин',0,'Это коммерческое дополнение.']]},
+];
+
+const M2=[
+// ---------- Уровень 1 ----------
+{id:'clock',lv:1,c:'Часы',cm:1,
+g:'измерительный прибор',gwhy:'Часы измеряют величину (время): значит это измерительный прибор. Это ближайший род.',
+gw:[['прибор','far'],['осветительный прибор','alien'],['наручный измерительный прибор','narrow']],
+d:'отмеряющий время',dwhy:'Это признак, который отличает часы от других измерительных приборов.',
+dw:[['с корпусом и шкалой или дисплеем','wide','Такой признак есть у термометра, весов и линейки. Он не отделяет часы от родственных приборов.'],['с циферблатом и стрелками','narrow','Электронные и песочные часы без стрелок тоже часы. Признак исключает часть своих.'],['в металлическом корпусе','noise','Материал корпуса несущественен.']],
+tests:[['Электронные часы без стрелок',1,'Отмеряют время: подходят.'],['Солнечные часы',1,'Отмеряют время по тени: подходят.'],['Термометр',0,'Измеряет температуру, а не время.'],['Рулетка',0,'Измеряет длину.']]},
+{id:'scissors',lv:1,c:'Ножницы',cm:1,
+g:'режущий инструмент',gwhy:'Ножницы предназначены для резания. Это ближайший род.',
+gw:[['инструмент','far'],['ударный инструмент','alien'],['инструмент портного','narrow']],
+d:'состоящий из двух скреплённых лезвий, работающих при сведении',dwhy:'Это строение и принцип действия, которые отличают ножницы от ножа или пилы.',
+dw:[['с лезвием и рукоятью','wide','Есть и у ножа. Признак не отделяет ножницы от родственных инструментов.'],['предназначенный для резки ткани','narrow','Маникюрные и садовые ножницы тоже ножницы. Признак исключает часть своих.'],['с пластмассовыми ручками','noise','Материал ручек несущественен.']],
+tests:[['Маникюрные ножницы',1,'Два скреплённых лезвия, режут при сведении.'],['Садовые ножницы для живой изгороди',1,'Два скреплённых лезвия, режут при сведении.'],['Кухонный нож',0,'Одно лезвие, режет движением вдоль.'],['Ручная пила',0,'Зубчатое полотно, принцип действия другой.']]},
+{id:'triangle',lv:1,c:'Треугольник',cm:0,
+g:'многоугольник',gwhy:'Треугольник относится к многоугольникам. Это ближайший род.',
+gw:[['геометрическая фигура','far'],['кривая линия','alien'],['равносторонний многоугольник','narrow']],
+d:'с тремя сторонами',dwhy:'Число сторон отличает треугольник от других многоугольников.',
+dw:[['с прямыми сторонами','wide','Это есть у любого многоугольника: признак не отличает треугольник от квадрата.'],['с одним прямым углом','narrow','Исключает остроугольные и тупоугольные треугольники.'],['нарисованный красным цветом','noise','Цвет не входит в суть.']],
+tests:[['Фигура с углами 100°, 40° и 40°',1,'Три угла, значит три стороны: подходит.'],['Фигура с тремя равными сторонами',1,'Три стороны, значит треугольник.'],['Фигура из четырёх равных сторон и четырёх прямых углов',0,'Это квадрат: четыре стороны.'],['Фигура с пятью вершинами',0,'Пять сторон: это пятиугольник.']]},
+{id:'lamp',lv:1,c:'Электрическая лампа',cm:1,
+g:'искусственный источник света',gwhy:'Лампа создаёт свет искусственно. Это ближайший род.',
+gw:[['источник света','far'],['источник звука','alien'],['источник света в жилище','narrow']],
+d:'преобразующий электрический ток в свет',dwhy:'Преобразование тока в свет отличает электрическую лампу от свечи или Солнца.',
+dw:[['дающий свет','wide','Свет даёт и свеча, и прожектор. Признак не отделяет лампу от других искусственных источников.'],['с вольфрамовой нитью накаливания','narrow','Светодиодные и люминесцентные лампы тоже лампы.'],['со стеклянной колбой','noise','Материал и форма корпуса несущественны.']],
+tests:[['Светодиодная лампа',1,'Преобразует ток в свет.'],['Лампа накаливания',1,'Преобразует ток в свет.'],['Свеча',0,'Свет даёт горение, а не электрический ток.'],['Солнце',0,'Естественный источник света, не лампа.']]},
+{id:'bridge',lv:1,c:'Мост',cm:1,
+g:'транспортное сооружение',gwhy:'Мост служит для движения транспорта и людей. Это ближайший род.',
+gw:[['сооружение','far'],['гидротехническое сооружение','alien'],['железнодорожное сооружение','narrow']],
+d:'позволяющее пересечь поверху препятствие: реку, овраг или другую дорогу',dwhy:'Пересечение препятствия поверху отличает мост от тоннеля и дороги.',
+dw:[['связывающее два места','wide','Это делает и дорога, и тоннель.'],['позволяющее пересечь реку','narrow','Исключает мосты через овраги и путепроводы.'],['сделанное из бетона','noise','Материал несущественен.']],
+tests:[['Пешеходный мост через овраг',1,'Позволяет пересечь овраг поверху.'],['Путепровод над другой дорогой',1,'Пересекает дорогу поверху.'],['Тоннель под рекой',0,'Пересекает препятствие снизу, не поверху.'],['Дорога вдоль берега',0,'Не пересекает препятствие.']]},
+{id:'house',lv:1,c:'Жилой дом',cm:1,
+g:'здание',gwhy:'Жилой дом это здание. Это ближайший род.',
+gw:[['сооружение','far'],['транспортное средство','alien'],['многоэтажное здание','narrow']],
+d:'предназначенное для постоянного проживания людей',dwhy:'Назначение отличает жилой дом от других зданий.',
+dw:[['с крышей и стенами','wide','Есть у школы, склада, гаража: признак не отличает жилой дом от других зданий.'],['из кирпича','narrow','Исключает деревянные и панельные дома.'],['жёлтого цвета','noise','Цвет несущественен.']],
+tests:[['Одноэтажный деревянный дом с семьёй',1,'Здание для проживания.'],['Девятиэтажка с квартирами',1,'Здание для проживания.'],['Школа',0,'Здание, но не для проживания.'],['Гараж',0,'Здание, но не для проживания людей.']]},
+// ---------- Уровень 2 ----------
+{id:'parallelogram',lv:2,c:'Параллелограмм',cm:0,
+g:'четырёхугольник',gwhy:'У параллелограмма четыре стороны. Это ближайший род.',
+gw:[['многоугольник','far'],['треугольник','alien'],['ромб','narrow']],
+d:'с попарно параллельными противоположными сторонами',dwhy:'Параллельность обеих пар противоположных сторон отличает параллелограмм от других четырёхугольников.',
+dw:[['хотя бы с одной парой параллельных сторон','wide','Так определяется ещё и трапеция. Признак шире понятия.'],['со всеми равными сторонами','narrow','Исключает прямоугольники и обычные параллелограммы: остаются только ромбы.'],['лежащий основанием горизонтально','noise','Положение на листе несущественно.']],
+tests:[['Прямоугольник',1,'Противоположные стороны попарно параллельны.'],['Ромб',1,'Противоположные стороны попарно параллельны.'],['Трапеция',0,'Параллельна только одна пара сторон.'],['Четырёхугольник без параллельных сторон',0,'Параллельных пар нет.']]},
+{id:'mammal',lv:2,c:'Млекопитающее',cm:1,
+g:'позвоночное животное',gwhy:'Млекопитающие это класс позвоночных. Это ближайший род.',
+gw:[['живое существо','far'],['насекомое','alien'],['хищное животное','narrow']],
+d:'выкармливающее детёнышей молоком',dwhy:'Вскармливание молоком есть у всех млекопитающих и только у них.',
+dw:[['дышащее лёгкими','wide','Лёгкими дышат и птицы, и рептилии.'],['покрытое шерстью','narrow','У китов шерсти практически нет.'],['относящееся к классу млекопитающих','circle','Понятие объяснено через само себя.']],
+tests:[['Кит',1,'Вскармливает детёныша молоком.'],['Утконос',1,'Хотя откладывает яйца, выкармливает детёнышей молоком.'],['Пингвин',0,'Птица, молоком не кормит.'],['Акула',0,'Рыба, молока нет.']]},
+{id:'bird',lv:2,c:'Птица',cm:1,
+g:'позвоночное животное',gwhy:'Птицы это класс позвоночных. Это ближайший род.',
+gw:[['живое существо','far'],['насекомое','alien'],['летающее животное','narrow']],
+d:'с телом, покрытым перьями',dwhy:'Перья есть у всех птиц и только у птиц.',
+dw:[['откладывающее яйца','wide','Яйца откладывают и рептилии, и рыбы.'],['умеющее летать','narrow','Пингвины и страусы не летают, но птицы.'],['с длинным хвостом','noise','Длина хвоста несущественна.']],
+tests:[['Пингвин',1,'Тело покрыто перьями.'],['Страус',1,'Тело покрыто перьями.'],['Летучая мышь',0,'Летает, но без перьев: млекопитающее.'],['Бабочка',0,'Насекомое, перьев нет.']]},
+{id:'prime',lv:2,c:'Простое число',cm:0,
+g:'натуральное число',gwhy:'Простое число всегда натуральное. Это ближайший род.',
+gw:[['число','far'],['действие над числами','alien'],['нечётное число','narrow']],
+d:'имеющее ровно два натуральных делителя: единицу и само себя',dwhy:'Ровно два делителя отличают простое число от составных и от единицы.',
+dw:[['большее единицы','wide','Таких чисел много, в том числе составные: 4, 6, 9.'],['имеющее ровно два натуральных делителя и меньшее ста','narrow','Исключает простые числа больше ста и пропускает составные.'],['записанное цифрами','noise','Любое число можно записать цифрами.']],
+tests:[['Число 2',1,'Делители: 1 и 2.'],['Число 97',1,'Делители: 1 и 97.'],['Число 1',0,'Только один делитель.'],['Число 21',0,'Делители: 1, 3, 7, 21.']]},
+{id:'island',lv:2,c:'Остров',cm:1,
+g:'участок суши',gwhy:'Остров это часть суши. Это ближайший род.',
+gw:[['географический объект','far'],['водоём','alien'],['участок суши в море','narrow']],
+d:',со всех сторон окружённый водой и меньший, чем материк',dwhy:'Окружённость водой со всех сторон отличает остров от полуострова, а меньший размер от материка.',
+dw:[['омываемый водой','wide','Полуостров тоже омывается водой, но не со всех сторон.'],['расположенный в океане','narrow','Исключает острова на реках и озёрах.'],['поросший лесом','noise','Растительность несущественна.']],
+tests:[['Гренландия',1,'Суша, окружённая водой со всех сторон.'],['Остров посреди реки',1,'Суша, со всех сторон окружённая водой.'],['Полуостров, соединённый с материком перешейком',0,'Окружён водой не со всех сторон.'],['Австралия (материк)',0,'Окружена водой, но это материк, а не остров.']]},
+{id:'rainbow',lv:2,c:'Радуга',cm:1,
+g:'атмосферное оптическое явление',gwhy:'Радуга возникает из-за света в атмосфере. Это ближайший род.',
+gw:[['явление','far'],['вид осадков','alien'],['явление после дождя','narrow']],
+d:'возникающее при преломлении и отражении света в каплях воды',dwhy:'Механизм возникновения отличает радугу от других оптических явлений.',
+dw:[['видимое на небе','wide','На небе видны и гало, и северное сияние.'],['наблюдаемое только после дождя','narrow','Радуга бывает над водопадом и в брызгах разбрызгивателя.'],['состоящее из семи цветов','noise','Число выделенных цветов условно.']],
+tests:[['Радуга над водопадом',1,'Свет преломляется в каплях воды.'],['Радуга в брызгах разбрызгивателя',1,'Свет преломляется в каплях воды.'],['Северное сияние',0,'Возникает из-за заряженных частиц, не из-за капель.'],['Гало вокруг Солнца',0,'Возникает на ледяных кристаллах, а не на каплях воды.']]},
+// ---------- Уровень 3 ----------
+{id:'hypothesis',lv:3,c:'Гипотеза',cm:1,
+g:'предположение',gwhy:'Гипотеза это предположение. Это ближайший род.',
+gw:[['высказывание','far'],['доказательство','alien'],['предположение учёного','narrow']],
+d:'о причине или закономерности явления, допускающее проверку',dwhy:'Предмет предположения и возможность проверки отличают гипотезу от догадки и веры.',
+dw:[['о причине или закономерности явления','wide','Без возможности проверки это может быть и вера, и фантазия.'],['подтверждённое опытом','narrow','Опровергнутая гипотеза тоже гипотеза. Подтверждённая уже теория или факт.'],['высказанное профессором','noise','Кто сказал, для гипотезы не важно.']],
+tests:[['Растение тянется к окну, потому что ему нужен свет. Можно проверить, повернув горшок',1,'Предположение о причине, допускающее проверку.'],['Предположение, которое опыт опроверг',1,'Оно было гипотезой и осталось ей, пусть и ложной.'],['Температура в комнате 25 градусов по термометру',0,'Это результат измерения, а не предположение.'],['Все явления объясняют невидимые духи, которых нельзя обнаружить',0,'Проверить нельзя: это не гипотеза.']]},
+{id:'experiment',lv:3,c:'Эксперимент',cm:1,
+g:'метод научного исследования',gwhy:'Эксперимент это способ исследования. Это ближайший род.',
+gw:[['метод','far'],['научный прибор','alien'],['лабораторный метод исследования','narrow']],
+d:'при котором явление изучают, целенаправленно воздействуя на него в контролируемых условиях',dwhy:'Целенаправленное воздействие в контролируемых условиях отличает эксперимент от наблюдения.',
+dw:[['при котором собирают сведения о явлении','wide','Сведения собирают и при наблюдении, и при опросе.'],['проводимый в лаборатории','narrow','Эксперимент можно поставить и на грядке, и в классе.'],['с использованием дорогих приборов','noise','Цена приборов несущественна.']],
+tests:[['Две грядки: на одной вносят удобрение, на другой нет, всё остальное одинаково',1,'Целенаправленное воздействие в контролируемых условиях.'],['Растворение сахара в воде при разных температурах с замером времени',1,'Меняют условие и измеряют результат.'],['Наблюдение за планетами в телескоп',0,'Явление не изменяют: это наблюдение.'],['Опрос о любимом цвете',0,'Это сбор мнений. Воздействия на явление нет.']]},
+{id:'algorithm',lv:3,c:'Алгоритм',cm:1,
+g:'последовательность действий',gwhy:'Алгоритм это последовательность действий. Это ближайший род.',
+gw:[['деятельность','far'],['математическая величина','alien'],['компьютерная программа','narrow']],
+d:'состоящая из точно определённых шагов и ведущая от исходных данных к результату за конечное число шагов',dwhy:'Точность шагов и конечность отличают алгоритм от совета или блуждания.',
+dw:[['выполняемая шаг за шагом','wide','Так описывается и любая цепочка случайных действий.'],['записанная на языке программирования','narrow','Алгоритмом может быть рецепт или правило деления в столбик.'],['исполняемая на быстром компьютере','noise','Скорость исполнителя не влияет на суть.']],
+tests:[['Деление в столбик',1,'Точные шаги, результат за конечное число шагов.'],['Инструкция: «Раздели число на 2. Остаток 0: число чётное, иначе нечётное»',1,'Шаги точные, результат достигается.'],['Совет «просто будь увереннее»',0,'Нет точно определённых шагов.'],['Ходить по лесу, пока не надоест',0,'Нет определённого результата и конечности.']]},
+{id:'money',lv:3,c:'Деньги',cm:1,
+g:'средство обмена',gwhy:'Деньги служат для обмена товаров и услуг. Это ближайший род.',
+gw:[['средство','far'],['налог','alien'],['бумажное средство обмена','narrow']],
+d:'общепризнанное и служащее мерой стоимости товаров',dwhy:'Общее признание и функция меры стоимости отличают деньги от других средств обмена.',
+dw:[['принимаемое хотя бы одним продавцом','wide','Так можно назвать и бонусные баллы одного магазина.'],['выпускаемое государством','narrow','Исключает безналичные деньги на счёте и часть форм денег.'],['с рисунком и водяными знаками','noise','Внешний вид несущественен.']],
+note:'В экономике встречаются и более подробные определения. Здесь использована школьная формулировка.',
+tests:[['Монета в 10 рублей',1,'Общепризнанное средство обмена и мера стоимости.'],['Безналичные деньги на банковском счёте',1,'Общепризнанное средство обмена, мера стоимости.'],['Бонусные баллы одного магазина',0,'Принимаются только в одном месте: не общепризнанные.'],['Билет в кино',0,'Это товар или услуга, а не средство обмена.']]},
+{id:'state',lv:3,c:'Государство',cm:1,
+g:'политическая организация общества',gwhy:'Государство это форма политической организации. Это ближайший род.',
+gw:[['организация','far'],['религиозная община','alien'],['республика','narrow']],
+d:'обладающая верховной властью на определённой территории',dwhy:'Верховная власть на территории отличает государство от других организаций.',
+dw:[['объединяющая людей общей целью','wide','Это есть у клуба, партии, корпорации.'],['имеющая собственную армию','narrow','Есть государства без армии, например Коста-Рика.'],['со столицей на берегу моря','noise','Расположение столицы несущественно.']],
+note:'В науке есть разные определения государства. Здесь использована общая школьная формулировка.',
+tests:[['Монако',1,'Имеет верховную власть на своей территории.'],['Коста-Рика (армии нет)',1,'Верховная власть на территории есть, армия не обязательна.'],['Крупная корпорация',0,'Власти над территорией не имеет, подчиняется законам.'],['Город, подчиняющийся законам своей страны',0,'Верховной власти у города нет.']]},
+{id:'label',lv:3,c:'Ярлык',cm:1,
+g:'суждение о человеке',gwhy:'Ярлык это суждение. Это ближайший род.',
+gw:[['высказывание','far'],['наказание','alien'],['оскорбление','narrow']],
+d:'сводящее человека к одному признаку или поступку',dwhy:'Сведение человека к одному признаку отличает ярлык от обычной оценки.',
+dw:[['выражающее мнение о человеке','wide','Так можно назвать любую оценку, в том числе взвешенную.'],['произнесённое вслух','narrow','Ярлык можно держать в мыслях.'],['высказанное в детстве','noise','Время высказывания не важно.']],
+tests:[['«Ты вечно неудачник» после одной ошибки',1,'Человека сводят к одному поступку.'],['«Он просто гений», и больше о нём нечего сказать',1,'Человек сведён к одному признаку, пусть и лестному.'],['«Он ответил на 4 из 5 вопросов»',0,'Это описание факта, человек не сведён к признаку.'],['«У него хороший вкус, но он плохо планирует время»',0,'Взвешенная оценка нескольких сторон.']]},
+{id:'norm',lv:3,c:'Социальная норма',cm:1,
+g:'правило поведения',gwhy:'Норма это правило поведения. Это ближайший род.',
+gw:[['правило','far'],['природное явление','alien'],['правило этикета','narrow']],
+d:'принятое в группе или обществе и поддерживаемое одобрением и осуждением',dwhy:'Групповое принятие и общественная реакция отличают норму от личной привычки.',
+dw:[['которому следует хотя бы один человек','wide','Так можно назвать и личную привычку.'],['записанное в законе','narrow','Многие нормы нигде не записаны.'],['известное с давних времён','noise','Давность не определяет норму.']],
+tests:[['Здороваться с соседями',1,'Принято обществом, поддерживается одобрением и осуждением.'],['Дресс-код в офисе',1,'Правило поведения, принятое группой.'],['Закон всемирного тяготения',0,'Описывает природу, а не поведение людей.'],['Личная привычка пить кофе в семь утра',0,'Нет общественного принятия.']]},
+];
+
+// Университет: «Искусство видеть суть»
+const UNI=[
+['Бутылка',0,'Слово называет класс предметов и ничего не утверждает.'],
+['Бутылка удерживает жидкость',1,'Здесь есть утверждение, его можно признать истинным или ложным.'],
+['Спутник планеты',0,'Называет класс предметов, ничего не утверждает.'],
+['Луна — спутник Земли',1,'Утверждение об одном предмете: суждение.'],
+['Эта бутылка поцарапана',1,'Утверждение об одной вещи, которое можно проверить.'],
+['Город',0,'Называет класс, утверждения нет.'],
+['Москва — город',1,'Есть утверждение: предмету приписан класс.']];
+const ABS=[
+{n:'Луна',ok:'спутник планеты',far:'небесное тело',alien:'планета'},
+{n:'Москва',ok:'город',far:'населённый пункт',alien:'страна'}];
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- сохранение ---------- */
+const KEY='signal-noise-v1';
+const def=()=>({xp:0,m1:{},m2:{},uni:{stars:0,best:0},journal:{},badges:{},streak:{last:'',n:0},daily:{date:'',score:0},
+  set:{sound:true,theme:'auto',motion:false},st:{feat:0,drill:0,blitz:0,perfect:0,daily:0},seen:false});
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+let S=def();
+(function(){const l=load();if(l&&typeof l==='object'){S=Object.assign(def(),l);S.set=Object.assign(def().set,l.set||{});S.st=Object.assign(def().st,l.st||{});S.streak=Object.assign(def().streak,l.streak||{});S.daily=Object.assign(def().daily,l.daily||{})}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- утилиты ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){r=r||Math.random;const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
+const byId1=Object.fromEntries(M1.map(o=>[o.id,o])),byId2=Object.fromEntries(M2.map(c=>[c.id,c]));
+
+/* ---------- ранги ---------- */
+const RANKS=[[0,'Космическая пыль'],[100,'Искра сознания'],[300,'Звезда'],[600,'Созвездие'],[1000,'Галактика сути'],[1600,'Вселенский Разум']];
+function rankInfo(){let i=0;RANKS.forEach((r,k)=>{if(S.xp>=r[0])i=k});const cur=RANKS[i],nx=RANKS[i+1];
+  return{name:cur[1],i,next:nx?nx[0]:null,pct:nx?Math.round((S.xp-cur[0])/(nx[0]-cur[0])*100):100,nname:nx?nx[1]:''}}
+
+/* ---------- построение вопросов ---------- */
+function defText(c){return cap(c.c)+' — это '+c.g+glue(c.d)+'.'}
+function glue(d){
+  if(d[0]===',')return ', '+d.slice(1).trim();
+  const w=d.split(/\s+/)[0];
+  if(/^(с|со|о|об|в|во|для|из|на|без|хотя)$/.test(w)||/ого$/.test(w))return ' '+d;
+  return ', '+d}
+const clean=d=>d[0]===','?d.slice(1).trim():d;
+function qFeat(o,i){const it=o.items[i];
+  return{key:'f|'+o.id+'|'+i,type:'bin',tag:'Признак',ctx:o.name,sub:'Главная функция: '+o.fn.ok.toLowerCase()+'.',
+    text:it[0],labels:[['Шум','Предмет останется собой'],['Суть','Без этого предмет перестанет быть собой']],correct:it[1]?1:0,why:it[2],ask:'Мысленно уберите признак. Предмет сохранит главную функцию?'}}
+function qFn(o){const opts=shuffle([{t:o.fn.ok,ok:1,kind:'ok',why:'Это и есть главная функция: от неё зависит, какие признаки существенны.'}].concat(o.fn.bad.map(t=>({t,ok:0,kind:'bad',why:'Не относится к назначению этого предмета.'}))));
+  return{key:'n|'+o.id,type:'choice',tag:'Главная функция',ctx:o.name,sub:'Существенное определяется относительно функции. Выберите главную.',text:'Для чего нужен «'+o.name.toLowerCase()+'»?',opts}}
+function qGenus(c){const opts=shuffle([{t:c.g,ok:1,kind:'ok',why:c.gwhy}].concat(c.gw.map(g=>({t:g[0],ok:0,kind:g[1],why:GWHY[g[1]]}))));
+  return{key:'g|'+c.id,type:'choice',tag:'Род',ctx:c.c,sub:'Выберите ближайший род: самый узкий класс, куда входит всё понятие.',text:cap(c.c)+' — это …',opts}}
+function qDiff(c){const opts=shuffle([{t:clean(c.d),ok:1,kind:'ok',why:c.dwhy}].concat(c.dw.map(d=>({t:clean(d[0]),ok:0,kind:d[1],why:d[2]}))));
+  return{key:'d|'+c.id,type:'choice',tag:'Видовое отличие',ctx:c.c,sub:'Род: '+c.g+'. Выберите признак, который отделяет понятие от остальных видов этого рода.',text:cap(c.c)+' — это '+c.g+' …',opts}}
+function qTest(c,i){const t=c.tests[i];
+  return{key:'t|'+c.id+'|'+i,type:'bin',tag:'Проверка в обе стороны',ctx:c.c,sub:'Определение: '+defText(c),
+    text:t[0],labels:[['Подходит','Входит в понятие'],['Не подходит','Не входит в понятие']],correct:t[1]?0:1,why:t[2],ask:'Сверьте пример с определением: есть род и есть отличие?'}}
+function qUni(i){const u=UNI[i];return{key:'u|'+i,type:'bin',tag:'Понятие или суждение',ctx:'Университет',sub:'Понятие называет класс. Суждение что-то утверждает.',text:u[0],labels:[['Понятие','Называет класс предметов'],['Суждение','Что-то утверждает']],correct:u[1],why:u[2]}}
+function qAbs(i){const a=ABS[i];const opts=shuffle([{t:a.ok,ok:1,kind:'ok',why:'Это ближайший класс: он показывает суть предмета.'},{t:a.far,ok:0,kind:'far',why:GWHY.far},{t:a.alien,ok:0,kind:'alien',why:'«'+a.n+'» не относится к этому классу.'}]);
+  return{key:'a|'+i,type:'choice',tag:'Абстрагирование',ctx:a.n,sub:'От единичного предмета к классу: выберите ближайший.',text:'К какому классу ближайше относится «'+a.n+'»?',opts}}
+function qFromKey(k){try{const p=k.split('|');
+  if(p[0]==='f'){const o=byId1[p[1]];return o&&o.items[+p[2]]?qFeat(o,+p[2]):null}
+  if(p[0]==='u')return UNI[+p[1]]?qUni(+p[1]):null;
+  if(p[0]==='a')return ABS[+p[1]]?qAbs(+p[1]):null;
+  if(p[0]==='n'){const o=byId1[p[1]];return o?qFn(o):null}
+  if(p[0]==='u')return UNI[+p[1]]?qUni(+p[1]):null;
+  if(p[0]==='a')return ABS[+p[1]]?qAbs(+p[1]):null;
+  if(p[0]==='a')return ABS[+p[1]]?qAbs(+p[1]):null;
+  const c=byId2[p[1]];if(!c)return null;
+  if(p[0]==='t')return c.tests[+p[2]]?qTest(c,+p[2]):null;
+  if(p[0]==='g')return qGenus(c);if(p[0]==='d')return qDiff(c)}catch(e){}return null}
+
+/* ---------- звук ---------- */
+let AC=null;
+function beep(ok){if(!S.set.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type='sine';o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(880,t+.09);
+  g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.21)}catch(e){}}
+
+/* ---------- состояние экрана ---------- */
+let scr='hub',R=null,timers=[];
+const clearT=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
+function go(s){clearT();scr=s;if(s==='profile'){fresh=true;profSel=-1}render();window.scrollTo(0,0)}
+const stars=n=>'<span class="stars" aria-label="Звёзд: '+n+' из 3">'+[1,2,3].map(i=>'<span class="'+(i<=n?'on':'')+'">★</span>').join('')+'</span>';
+const live=t=>{$('#live').textContent=t};
+
+/* ---------- верхняя панель ---------- */
+function uniScene(){let st='';[[20,16],[54,30],[250,20],[276,44],[232,60],[38,70],[96,12],[200,14]].forEach((p,k)=>{st+='<circle class="tws" style="animation-delay:-'+(k*.4)+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(1+k%2*.6)+'"/>'});
+  let col='';for(let k=0;k<6;k++)col+='<rect x="'+(101+k*17.6)+'" y="62" width="7" height="30" rx="1.5"/>';
+  return '<svg class="scene" viewBox="0 0 300 120" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bg)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--violet) 38%,var(--bg))"/></linearGradient></defs>'+
+  '<rect width="300" height="120" fill="url(#scg)"/>'+st+'<ellipse cx="150" cy="205" rx="240" ry="112" class="hor"/>'+
+  '<g class="bld"><polygon points="92,54 150,26 208,54"/><rect x="92" y="54" width="116" height="7"/>'+col+'<rect x="88" y="92" width="124" height="5"/><rect x="82" y="97" width="136" height="5"/></g>'+
+  '<circle cx="150" cy="44" r="6" class="win"/>'+
+  '<g class="cap"><polygon points="150,8 176,17 150,26 124,17"/><path d="M138 21 V30 Q150 36 162 30 V21 L150 26Z"/><path d="M174 18 V30" stroke="var(--gold)" stroke-width="1.6"/></g>'+
+  '<g class="pin" transform="translate(16 94)"><path d="M0 -14 C-7 -14 -10 -9 -10 -5 C-10 2 0 12 0 12 C0 12 10 2 10 -5 C10 -9 7 -14 0 -14Z"/><circle cx="0" cy="-5" r="3.5"/></g></svg>'}
+const TICON={auto:'А',dark:'☾',light:'☀',ny:'❄'};
+function renderTop(){const r=rankInfo();
+  $('#top').innerHTML='<button class="logo" data-act="hub" aria-label="На главную"><i></i>СИГНАЛ И ШУМ</button>'+
+  '<button class="chip chipb" data-act="profile" title="Открыть профиль">'+esc(r.name)+' · '+S.xp+' XP</button>'+
+  '<button class="ibtn" data-act="theme" aria-label="Сменить тему" title="Тема">'+TICON[S.set.theme]+'</button>'+
+  '<button class="ibtn" data-act="help" aria-label="Как играть">?</button>'+
+  '<button class="ibtn" data-act="settings" aria-label="Настройки">⚙</button>'}
+
+/* ---------- экраны ---------- */
+function totalStars(m){return Object.values(S[m]).reduce((a,r)=>a+(r.stars||0),0)}
+function camp(m,h,s,total,hue){const st=totalStars(m),pct=Math.round(st/total*100);
+  return '<button class="camp" data-act="'+m+'"><span class="planet big" style="--h:'+hue+'"></span><span class="ct"><small class="tag">Основная игра</small><b>'+h+'</b><span class="cd2">'+s+'</span><span class="meter"><i style="width:'+pct+'%"></i></span><span class="cs">★ '+st+' из '+total+'</span></span><span class="go">Играть →</span></button>'}
+function vHub(){const jn=Object.keys(S.journal).length,bn=Object.keys(S.badges).length,r=rankInfo(),dn=S.daily.date===today();
+  return '<div class="hero"><h1>Отделяй суть от шума</h1><p>Тренажёр логики по теме «Понятие». Существенное: без чего предмет не выполняет главную функцию или перестаёт быть собой. Всё остальное шум.</p></div>'+
+  '<div class="hubcols"><section>'+
+  '<div class="sec"><h2>Основные игры</h2><span>кампания из двух частей</span></div><div class="camps">'+
+  camp('m1','Удали признак','Уберите признак мысленно: предмет остался собой? '+M1.length+' предметов и понятий.',M1.length*3,205)+
+  camp('m2','Сборка понятия','Ближайший род, видовое отличие, проверка в обе стороны. '+M2.length+' понятий.',M2.length*3,310)+'</div>'+
+  '<div class="sec"><h2>Тренировки</h2><span>короткие режимы</span></div><div class="grid">'+
+  tile('blitz','Блиц','60 секунд, быстрые вопросы, комбо','Рекорд: '+S.st.blitz)+
+  tile('daily','Сигнал дня','8 вопросов, новые каждый день',(dn?'Пройден · ':'')+'Серия: '+S.streak.n+' дн.')+
+  tile('journal','Журнал ошибок','Разбор заданий с ошибкой',jn+' записей')+
+  tile('awards','Награды','Значки за точность и постоянство',bn+'/'+BADGES.length)+'</div></section>'+
+  '<aside class="stack"><button class="side uni" data-act="uni">'+uniScene()+'<span class="sb"><small class="tag">Локация · колонка знаний</small><h3>Университет</h3><span>Как из вещи получается понятие: эскиз предмета мысли и рентген мысли.</span><span class="big">Войти →</span></span></button>'+
+  '<button class="side" data-act="profile"><small class="tag">Профиль</small><h3>'+esc(r.name)+'</h3><span class="meter"><i style="width:'+r.pct+'%"></i></span><span class="big">'+S.xp+' XP · открыть →</span></button></aside></div>'}
+function tile(act,h,s,b){return '<button class="tile" data-act="'+act+'"><h3>'+h+'</h3><small>'+s+'</small><span class="big">'+b+'</span></button>'}
+
+function vMap(m){const list=m==='m1'?M1:M2;let h='<div class="hero"><h1>'+(m==='m1'?'Удали признак':'Сборка понятия')+'</h1><p>'+
+  (m==='m1'?'Сначала выберите главную функцию, потом отнесите каждый признак к сути или шуму.':'Выберите род, видовое отличие, затем проверьте определение на четырёх примерах.')+' Звёзды за точность.</p></div>';
+  [1,2,3].forEach(lv=>{const a=list.filter(x=>x.lv===lv);h+='<div class="sec"><h2>'+LEVELS[lv]+'</h2><span>'+a.length+' заданий</span></div><div class="grid">'+
+    a.map(x=>{const rec=S[m][x.id]||{stars:0};const nm=m==='m1'?x.name:x.c;
+      return '<button class="mis" data-act="'+m+'" data-id="'+x.id+'"><span class="planet" style="--h:'+(hash(x.id)%360)+'"></span><span style="min-width:0"><b>'+esc(nm)+'</b>'+stars(rec.stars||0)+'</span></button>'}).join('')+'</div>'});
+  return h}
+
+/* игровой раннер */
+function startRun(cfg){clearT();R=Object.assign({i:0,res:[],streak:0,xp:0,hint:false,locked:false,scale:1},cfg);go('play');if(R.kind==='blitz')startTimer()}
+function startTimer(){R.t0=Date.now();R.left=R.limit;timers.push(setInterval(()=>{const left=Math.max(0,R.limit-(Date.now()-R.t0)/1000);R.left=left;const b=$('.timer>i');if(b)b.style.width=(left/R.limit*100)+'%';const c=$('#tl');if(c)c.textContent=Math.ceil(left)+' с';if(left<=0){finish()}},250))}
+function curQ(){return R.steps[R.i]}
+function vPlay(){const q=curQ(),n=R.steps.length,a=R.res[R.i],blitz=R.kind==='blitz';
+  let h='<div class="play-head"><button class="ibtn" data-act="back" aria-label="Выйти">←</button><div class="t">'+esc(R.title)+'</div>'+
+    (blitz?'<span id="tl" class="chip">'+Math.ceil(R.left||R.limit)+' с</span>':'<span class="chip">'+(R.i+1)+'/'+n+'</span>')+'</div>';
+  h+=blitz?'<div class="row" style="margin-bottom:14px"><div class="timer"><i style="width:'+((R.left||R.limit)/R.limit*100)+'%"></i></div><span class="combo">'+(R.streak>1?'×'+R.streak:'')+'</span></div>':'<div class="prog"><i style="width:'+(R.i/n*100)+'%"></i></div>';
+  h+='<div class="card"><div class="ctx"><span class="k">'+esc(q.tag)+'</span><span class="n">'+esc(q.ctx)+'</span>'+(q.sub?'<span class="d">'+esc(q.sub)+'</span>':'')+'</div>';
+  h+='<div class="q">'+esc(q.text)+'</div>';
+  if(q.type==='bin'){
+    h+='<div class="two">'+q.labels.map((l,i)=>{let c='';if(a){c=i===q.correct?' ok':(a.choice===i?' no':' dim')}
+      return '<button class="ans'+c+'" data-act="ans" data-i="'+i+'"'+(a?' disabled':'')+'><b>'+(a&&i===q.correct?'✓ ':'')+(a&&a.choice===i&&i!==q.correct?'✗ ':'')+l[0]+'</b><span>'+l[1]+'</span></button>'}).join('')+'</div>'}
+  else{h+='<div class="opts">'+q.opts.map((o,i)=>{let c='',lab='';if(a){c=o.ok?' ok':(a.choice===i?' no':'');lab='<span class="lab'+(o.ok||a.choice===i?'':' m')+'">'+(o.ok?'✓ Верно':(a.choice===i?'✗ ':'')+(o.kind==='bad'?'Неверно':KIND[o.kind]))+'</span><span class="w">'+esc(o.why)+'</span>'}
+    return '<button class="opt'+c+'" data-act="ans" data-i="'+i+'"'+(a?' disabled':'')+'><span>'+esc(o.t)+'</span>'+lab+'</button>'}).join('')+'</div>'}
+  if(!a&&!blitz&&q.ask)h+=(R.hint?'<div class="hint">'+esc(q.ask)+'</div>':'<div class="row" style="margin-top:12px"><button class="btn" data-act="hint">Подсказка (−3 XP)</button></div>');
+  if(a&&!blitz){h+='<div class="fb '+(a.ok?'ok':'no')+'" role="status"><b>'+(a.ok?'Верно':'Не так')+(a.gain?' · +'+a.gain+' XP':'')+'</b>'+(q.type==='bin'?'<span>'+esc(q.why)+'</span>':'')+'</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn pri" id="nx" data-act="next">'+(R.i+1>=n?'Результат':'Дальше')+'</button></div>'}
+  h+='</div>';
+  if(R.kind==='m1')h+=zones();
+  if(R.kind==='m2')h+=builder();
+  return h}
+function zones(){const f=R.res.filter(r=>r.q.key[0]==='f');if(!f.length)return'';
+  const mk=c=>f.filter(r=>r.choice===c).map(r=>'<div class="cp'+(r.ok?'':' x')+'">'+esc(r.q.text)+'</div>').join('');
+  return '<div class="zones"><div class="zone core"><h3>Ядро: суть</h3>'+mk(1)+'</div><div class="zone noise"><h3>Шум</h3>'+mk(0)+'</div></div>'}
+function builder(){const c=byId2[R.id];const g=R.res.find(r=>r.q.key[0]==='g'),d=R.res.find(r=>r.q.key[0]==='d');
+  const hi=g?'<span class="g">'+esc(c.g)+'</span>':'<span class="e">…род…</span>';
+  const di=d?'<span class="d">'+esc(glue(c.d))+'</span>':' <span class="e">…отличие…</span>';
+  return '<div class="defn">'+esc(cap(c.c))+' — это '+hi+di+'.</div>'}
+
+function answer(i){if(!R||R.locked)return;const q=curQ();const ok=q.type==='bin'?i===q.correct:!!q.opts[i].ok;R.locked=true;
+  let gain=0;if(ok){gain=10+Math.min(R.streak,5)*2;if(R.hint)gain=Math.max(0,gain-3);R.streak++}else{R.streak=0}
+  if(R.kind==='blitz')gain=ok?6:0;
+  if(R.hint&&!ok){}
+  gain=Math.round(gain*R.scale);R.xp+=gain;
+  R.res[R.i]={q,choice:i,ok,gain:ok?gain:0,hint:R.hint};
+  if(ok&&q.key[0]==='f')S.st.feat++;
+  if(!ok){S.journal[q.key]=(S.journal[q.key]||0)+1}
+  else if(R.kind==='drill'&&S.journal[q.key]){delete S.journal[q.key];S.st.drill++}
+  save();beep(ok);live((ok?'Верно. ':'Не так. ')+(q.type==='bin'?q.why:''));
+  if(R.kind==='blitz'){renderTop();render();timers.push(setTimeout(()=>{if(!R||R.done)return;R.locked=false;R.i++;if(R.i>=R.steps.length)finish();else render()},ok?450:900))}
+  else{render();const b=$('#nx');if(b)b.focus()}}
+function next(){if(!R||!R.locked)return;R.locked=false;R.hint=false;R.i++;if(R.i>=R.steps.length)finish();else{render();window.scrollTo(0,0)}}
+
+function starsFor(){const res=R.res,n=res.length,ok=res.filter(r=>r.ok).length;
+  if(R.kind==='m1'||R.kind==='uni'){const a=ok/n;return a===1?3:a>=.8?2:a>=.6?1:0}
+  if(R.kind==='m2'){let s=ok===n?3:ok>=n-1?2:ok>=n-2?1:0;const d=res.find(r=>r.q.key[0]==='d');if(d&&!d.ok)s=Math.min(s,1);return s}
+  return 0}
+function finish(){if(!R||R.done)return;R.done=true;clearT();const res=R.res.filter(Boolean),ok=res.filter(r=>r.ok).length;R.ok=ok;R.total=res.length;
+  if(R.kind==='blitz'||R.kind==='daily'||R.kind==='drill'||true){}
+  if(R.kind==='uni'){R.stars=starsFor();const rec=S.uni||{stars:0,best:0};rec.stars=Math.max(rec.stars||0,R.stars);rec.best=Math.max(rec.best||0,ok);S.uni=rec;if(R.stars===3)S.st.perfect++}
+  if(R.kind==='m1'||R.kind==='m2'){R.stars=starsFor();const rec=S[R.kind][R.id]||{stars:0,best:0};rec.stars=Math.max(rec.stars||0,R.stars);rec.best=Math.max(rec.best||0,ok);S[R.kind][R.id]=rec;if(R.stars===3)S.st.perfect++}
+  if(R.kind==='blitz'){S.st.blitz=Math.max(S.st.blitz,ok)}
+  if(R.kind==='daily'){const t=today();const first=S.daily.date!==t;
+    if(first){S.streak.n=S.streak.last===yest()?S.streak.n+1:1;S.streak.last=t;S.daily={date:t,score:ok};S.st.daily++;R.bonus=20;R.xp+=20}
+    else{S.daily.score=Math.max(S.daily.score,ok)}}
+  S.xp+=R.xp;R.newB=checkBadges();save();renderTop();go('result')}
+
+function vResult(){const total=R.total,ok=R.ok;let h='<div class="card res">';
+  if(R.kind==='m1'||R.kind==='m2'||R.kind==='uni'){h+=stars(R.stars)+'<div class="score">'+ok+' из '+total+'</div><p class="muted">'+(R.stars===3?'Чисто: ни одной ошибки.':R.stars?'Хорошо. Разберите ошибки ниже и пройдите ещё раз.':'Пока рано. Прочтите разбор и попробуйте снова.')+'</p>'}
+  else if(R.kind==='blitz'){h+='<div class="score">'+ok+' верно из '+total+'</div><p class="muted">Рекорд: '+S.st.blitz+'</p>'}
+  else h+='<div class="score">'+ok+' из '+total+'</div>'+(R.kind==='daily'?'<p class="muted">Серия: '+S.streak.n+' дн.</p>':'');
+  h+='<div class="xp">+'+R.xp+' XP'+(R.bonus?' (бонус дня +'+R.bonus+')':'')+(R.scale<1?' · повтор даёт меньше опыта':'')+'</div>';
+  if(R.kind==='m2'){const c=byId2[R.id];h+='<div class="defn" style="width:100%;text-align:left"><span class="e">Итоговое определение</span><br>'+esc(defText(c).replace(cap(c.c),cap(c.c)))+(c.note?'<br><span class="e">'+esc(c.note)+'</span>':'')+'</div>'}
+  if(R.newB&&R.newB.length)h+='<div class="chip">Новая награда: '+R.newB.map(b=>esc(b.n)).join(', ')+'</div>';
+  const bad=R.res.filter(r=>r&&!r.ok);
+  if(bad.length)h+='<div class="mist"><h3>Разбор ошибок</h3>'+bad.slice(0,10).map(r=>'<div><b>'+esc(r.q.ctx)+'.</b> '+esc(r.q.text)+'<br><span class="muted">'+esc(why(r.q))+'</span></div>').join('')+'</div>';
+  h+='<div class="row" style="justify-content:center">'+(R.again?'<button class="btn pri" data-act="again">Ещё раз</button>':'')+(R.nextId?'<button class="btn" data-act="nextm">Следующее задание</button>':'')+'<button class="btn" data-act="'+(R.back||'hub')+'">'+(R.backName||'На главную')+'</button></div></div>';
+  return h}
+function why(q){if(q.type==='bin')return(q.correct===1&&q.labels[1][0]==='Суть'?'Это суть. ':q.labels[0][0]==='Шум'&&q.correct===0?'Это шум. ':'')+q.why;
+  const o=q.opts.find(o=>o.ok);return 'Верно: '+o.t+'. '+o.why}
+
+/* ---------- режимы ---------- */
+function startM1(id,again){const o=byId1[id];const idx=M1.indexOf(o);const rec=S.m1[id];
+  const steps=[qFn(o)].concat(shuffle(o.items.map((_,i)=>i)).map(i=>qFeat(o,i)));
+  startRun({kind:'m1',id,title:o.name,steps,scale:(rec&&rec.stars)?0.25:1,again:()=>startM1(id),nextId:M1[idx+1]&&M1[idx+1].id,next:()=>startM1(M1[idx+1].id),back:'m1',backName:'К карте'})}
+function startM2(id){const c=byId2[id];const idx=M2.indexOf(c);const rec=S.m2[id];
+  const steps=[qGenus(c),qDiff(c)].concat(shuffle([0,1,2,3]).map(i=>qTest(c,i)));
+  startRun({kind:'m2',id,title:c.c,steps,scale:(rec&&rec.stars)?0.25:1,again:()=>startM2(id),nextId:M2[idx+1]&&M2[idx+1].id,next:()=>startM2(M2[idx+1].id),back:'m2',backName:'К карте'})}
+function allBin(){const a=[];M1.forEach(o=>o.items.forEach((_,i)=>a.push(qFeat(o,i))));M2.forEach(c=>c.tests.forEach((_,i)=>a.push(qTest(c,i))));return a}
+function startBlitz(){const steps=shuffle(allBin()).slice(0,80).map(q=>Object.assign({},q,{ask:null}));
+  startRun({kind:'blitz',title:'Блиц · 60 секунд',steps,limit:60,again:startBlitz})}
+function startDaily(){const t=today(),r=rng(hash('sn'+t));
+  const f=shuffle(M1.flatMap(o=>o.items.map((_,i)=>[o,i])),r).slice(0,3).map(([o,i])=>qFeat(o,i));
+  const cs=shuffle(M2,r);const ts=cs.slice(0,2).map(c=>qTest(c,Math.floor(r()*4)));
+  const g=qGenus(cs[2]),d=qDiff(cs[3]),fn=qFn(shuffle(M1,r)[0]);
+  const steps=shuffle([...f,...ts,g,d,fn],r);
+  startRun({kind:'daily',title:'Сигнал дня · '+t.split('-').reverse().join('.'),steps,scale:S.daily.date===t?0.25:1})}
+function startUni(){const steps=shuffle(UNI.map((_,i)=>qUni(i)).concat([qAbs(0),qAbs(1)]));
+  startRun({kind:'uni',id:'uni',title:'Проверка: вещь и понятие',steps,scale:(S.uni&&S.uni.stars)?0.25:1,again:startUni,back:'uni',backName:'В университет'})}
+function startDrill(){const qs=shuffle(Object.keys(S.journal)).map(k=>{const q=qFromKey(k);if(!q)delete S.journal[k];return q}).filter(Boolean).slice(0,10);save();
+  if(!qs.length){go('journal');return}
+  startRun({kind:'drill',title:'Работа над ошибками',steps:qs,scale:.5,back:'journal',backName:'К журналу',again:startDrill})}
+
+function vJournal(){const ks=Object.keys(S.journal);let h='<div class="hero"><h1>Журнал ошибок</h1><p>Сюда попадают задания с ошибкой. Верный ответ в режиме разбора убирает запись.</p></div>';
+  if(!ks.length)return h+'<div class="card"><p>Ошибок нет. Начните с любого режима: журнал заполнится сам.</p></div>';
+  h+='<div class="row" style="margin-bottom:14px"><button class="btn pri" data-act="drill">Разобрать ('+Math.min(10,ks.length)+')</button></div><div class="stack">';
+  ks.slice(0,40).forEach(k=>{const q=qFromKey(k);if(!q)return;h+='<div class="jr"><b>'+esc(q.ctx)+'</b><span>'+esc(q.text)+'</span><small>'+esc(why(q))+' · ошибок: '+S.journal[k]+'</small></div>'});
+  return h+'</div>'}
+
+/* ---------- награды ---------- */
+const BADGES=[
+ {id:'first',n:'Первый сигнал',d:'Пройдите любое задание.',f:()=>Object.keys(S.m1).length+Object.keys(S.m2).length>=1},
+ {id:'steel',n:'Чистая сталь',d:'Получите 3 звезды в задании.',f:()=>S.st.perfect>=1},
+ {id:'filter',n:'Фильтр шума',d:'50 верных ответов про признаки.',f:()=>S.st.feat>=50},
+ {id:'arch',n:'Архитектор',d:'Пройдите 5 заданий «Сборка понятия».',f:()=>Object.keys(S.m2).length>=5},
+ {id:'logic',n:'Строго по логике',d:'Три безошибочных прохождения.',f:()=>S.st.perfect>=3},
+ {id:'light',n:'Скорость света',d:'15 верных ответов в блице.',f:()=>S.st.blitz>=15},
+ {id:'day',n:'Сигнал дня',d:'Пройдите ежедневное испытание.',f:()=>S.st.daily>=1},
+ {id:'streak',n:'Три дня подряд',d:'Серия ежедневных испытаний 3 дня.',f:()=>S.streak.n>=3},
+ {id:'work',n:'Работа над ошибками',d:'10 верных ответов в разборе.',f:()=>S.st.drill>=10},
+ {id:'tour',n:'Большой обзор',d:'20 заданий с хотя бы одной звездой.',f:()=>[...Object.values(S.m1),...Object.values(S.m2)].filter(r=>r.stars>0).length>=20}];
+function checkBadges(){const n=[];BADGES.forEach(b=>{if(!S.badges[b.id]&&b.f()){S.badges[b.id]=today();n.push(b)}});return n}
+function vAwards(){return '<div class="hero"><h1>Награды</h1><p>Получено '+Object.keys(S.badges).length+' из '+BADGES.length+'.</p></div><div class="stack">'+
+  BADGES.map((b,i)=>{const on=!!S.badges[b.id];return '<div class="card bd '+(on?'on':'off')+'"><div class="ic">'+(on?'★':i+1)+'</div><div><h3>'+esc(b.n)+'</h3><p>'+esc(b.d)+'</p></div></div>'}).join('')+'</div>'}
+
+/* ---------- настройки и справка ---------- */
+let confirmReset=false;const THN={auto:'как в системе',dark:'тёмная',light:'светлая',ny:'новогодняя'};
+function vSettings(){const s=S.set,seg=(k,v,l)=>'<button class="btn" data-act="set" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+l+'</button>';
+  return '<div class="hero"><h1>Настройки</h1></div><div class="card stack"><div><h3>Звук</h3><div class="seg" style="margin-top:8px">'+seg('sound',true,'Вкл')+seg('sound',false,'Выкл')+'</div></div>'+
+  '<div><h3>Тема</h3><div class="seg" style="margin-top:8px">'+seg('theme','auto','Как в системе')+seg('theme','dark','Тёмная')+seg('theme','light','Светлая')+seg('theme','ny','Новогодняя')+'</div></div>'+
+  '<div><h3>Движение</h3><div class="seg" style="margin-top:8px">'+seg('motion',false,'Анимации')+seg('motion',true,'Без анимаций')+'</div></div>'+
+  '<div><h3>Прогресс</h3><p class="muted" style="margin:6px 0 8px">Прогресс хранится в этом браузере.</p><button class="btn" data-act="reset">'+(confirmReset?'Точно стереть? Нажмите ещё раз':'Стереть прогресс')+'</button></div></div>'}
+function helpModal(){return '<div class="ov" data-act="closehelp"><div class="modal" role="dialog" aria-modal="true" aria-label="Как играть" data-stop="1"><h2>Как играть</h2>'+
+ '<p><b>Суть и шум.</b> Признак существенен, если без него предмет не выполняет главную функцию или перестаёт быть самим собой. Цвет, цена, размер, материал и случайные следы шум. Всё зависит от функции, поэтому в каждом задании она указана.</p>'+
+ '<p><b>Определение = ближайший род + видовое отличие.</b> Типичные ошибки:</p><ul>'+
+ '<li><b>Слишком далёкий род.</b> Верно, но не ближайший.</li><li><b>Чужой род.</b> Понятие в него не входит.</li><li><b>Слишком широко.</b> Признак не отделяет от родственных.</li><li><b>Слишком узко.</b> Признак исключает часть своих.</li><li><b>Несущественный признак.</b> Шум.</li><li><b>Порочный круг.</b> Понятие объясняется через само себя.</li></ul>'+
+ '<p><b>Проверка в обе стороны.</b> Хорошее определение подходит ко всем предметам понятия и не подходит к посторонним.</p>'+
+ '<p class="muted">Клавиши: ← → или 1 2 для ответа, Enter для следующего вопроса.</p><div class="row"><button class="btn pri" data-act="closehelp">Понятно</button></div></div></div>'}
+
+/* ---------- Профиль ---------- */
+const RDESC=['Мысли ещё рассеяны. Впереди первые различения.','Появились первые устойчивые различения сути и шума.','Вы отделяете суть от шума без подсказок.','Определения складываются в систему.','Вы видите устройство понятий и связи между ними.','Суть видна сразу, шум не отвлекает.'];
+let profSel=-1,fresh=false;
+const RC=['#9C95D8','#FF9A3C','#FFC857','#6CE5F0','#D17CFF','#FFE9A8'];
+const RSUB=['Рассеянные мысли','Первое различение','Ясный свет','Связи между понятиями','Целая система','Взгляд на суть'];
+function emblem(i,locked,sx){sx=sx||'';const id=n=>n+sx+i,c=Math.cos,sn=Math.sin,R=Math.PI/180;
+  let s='<svg viewBox="0 0 240 240" class="embsvg r'+i+(locked?' lk':'')+'" style="--rc:'+RC[i]+'" role="img" aria-label="Эмблема ранга: '+esc(RANKS[i][1])+'"><defs>'+
+   '<radialGradient id="'+id('a')+'"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="'+RC[i]+'" stop-opacity=".7"/><stop offset="1" stop-color="'+RC[i]+'" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="'+id('b')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="'+RC[i]+'"/></linearGradient></defs>';
+  if(i===0){
+    s+='<ellipse class="cloud" cx="105" cy="115" rx="88" ry="46" transform="rotate(-18 105 115)"/><ellipse class="cloud c2" cx="140" cy="135" rx="76" ry="38" transform="rotate(24 140 135)"/>';
+    [[40,60,3],[70,110,2],[100,45,2.5],[130,80,1.5],[160,50,3.5],[190,95,2],[205,150,3],[170,185,2],[130,170,3.5],[95,200,2],[60,170,3],[35,130,2],[120,125,5],[150,130,2],[85,85,1.5],[110,150,2]].forEach((p,k)=>{s+='<circle class="dust" style="animation-duration:'+(3+k%3)+'s;animation-delay:-'+(k*.37)+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'"/>'})}
+  if(i===1){
+    s+='<circle class="glow" cx="120" cy="120" r="95" fill="url(#'+id('a')+')"/><path class="flare" d="M120 36 C124 92 148 116 204 120 C148 124 124 148 120 204 C116 148 92 124 36 120 C92 116 116 92 120 36Z" fill="url(#'+id('b')+')"/><circle cx="120" cy="120" r="9" fill="#fff"/>';
+    for(let k=0;k<12;k++){const a=k*30*R+.2,d=70+(k%3)*18;s+='<circle class="spk" style="--dx:'+Math.round(c(a)*d)+'px;--dy:'+Math.round(sn(a)*d)+'px;animation-delay:-'+(k*.23)+'s" cx="120" cy="120" r="'+(2+k%2)+'"/>'}}
+  if(i===2){
+    let p='',q='';for(let k=0;k<16;k++){const r=k%2?44:92,a=(k*22.5-90)*R;p+=(120+r*c(a)).toFixed(1)+','+(120+r*sn(a)).toFixed(1)+' '}
+    for(let k=0;k<16;k++){const r=k%2?30:62,a=(k*22.5-67.5)*R;q+=(120+r*c(a)).toFixed(1)+','+(120+r*sn(a)).toFixed(1)+' '}
+    s+='<circle class="glow" cx="120" cy="120" r="112" fill="url(#'+id('a')+')"/><g class="spin slow">';
+    for(let k=0;k<12;k++)s+='<line class="ray" x1="120" y1="2" x2="120" y2="'+(k%2?12:20)+'" transform="rotate('+(k*30)+' 120 120)"/>';
+    s+='</g><polygon class="pstar" points="'+p+'" fill="url(#'+id('b')+')"/><polygon class="pstar2" points="'+q+'"/><circle cx="120" cy="120" r="10" fill="#fff"/>'}
+  if(i===3){
+    const P=[[38,176],[72,138],[108,150],[140,112],[168,70],[196,112],[188,168],[150,190]],E=[[0,1],[1,2],[2,3],[3,4],[3,5],[5,6],[6,7],[7,2]];
+    for(let k=0;k<18;k++)s+='<circle class="bgd" cx="'+(20+(k*83)%200)+'" cy="'+(20+(k*57)%190)+'" r="1.2"/>';
+    E.forEach((e,k)=>{s+='<line class="edge" style="animation-delay:'+(k*.5)+'s" x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'"/>'});
+    P.forEach((p,k)=>{s+='<circle class="halo" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(k===4?16:11)+'" fill="url(#'+id('a')+')"/><circle class="tw" style="animation-delay:-'+(k*.45)+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(k===4?6.5:4)+'"/>'});
+    s+='<path class="flare2" d="M168 46 L171 66 L190 70 L171 74 L168 94 L165 74 L146 70 L165 66Z"/>'}
+  if(i===4){
+    s+='<g class="spin vslow">';
+    for(let a=0;a<3;a++)for(let j=0;j<34;j++){const t=j/33,an=a*2.0944+t*4.4,r=10+t*98,x=120+r*c(an),y=120+r*sn(an);s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(1+(1-t)*2.4).toFixed(1)+'" fill="hsl('+Math.round(320-t*140)+' 90% '+(70-t*12)+'%)" opacity="'+(.95-t*.45).toFixed(2)+'"/>'}
+    for(let j=0;j<40;j++){const an=j*2.4,r=18+(j*37)%92;s+='<circle cx="'+(120+r*c(an)).toFixed(1)+'" cy="'+(120+r*sn(an)).toFixed(1)+'" r=".9" fill="#fff" opacity=".6"/>'}
+    s+='</g><circle class="glow" cx="120" cy="120" r="36" fill="url(#'+id('a')+')"/><circle cx="120" cy="120" r="7" fill="#fff"/>'}
+  if(i===5){
+    s+='<circle class="glow" cx="120" cy="120" r="115" fill="url(#'+id('a')+')"/><g class="spin vslow">';
+    for(let k=0;k<24;k++)s+='<line class="tick" x1="120" y1="6" x2="120" y2="'+(k%3?14:22)+'" transform="rotate('+(k*15)+' 120 120)"/>';
+    s+='</g><circle class="dring rev" cx="120" cy="120" r="96"/><circle class="arc spin" cx="120" cy="120" r="82" stroke="#FF7A8A" stroke-dasharray="60 455"/><circle class="arc spin rev" cx="120" cy="120" r="82" stroke="#6CE5F0" stroke-dasharray="60 455" stroke-dashoffset="-260"/>';
+    s+='<g class="eye"><path class="lid" d="M24 120 Q120 40 216 120 Q120 200 24 120Z"/><circle cx="120" cy="120" r="36" fill="url(#'+id('b')+')"/><circle cx="120" cy="120" r="16" fill="#101030"/><circle cx="111" cy="111" r="5" fill="#fff"/></g>';
+    for(let k=0;k<3;k++)s+='<g class="spin" style="animation-duration:'+(8+k*4)+'s;animation-direction:'+(k%2?'reverse':'normal')+'"><circle class="sat'+(k%2?' b':'')+'" cx="120" cy="'+(120-104+k*0)+'" r="4.5" transform="rotate('+(k*120)+' 120 120)"/></g>'}
+  return s+'</svg>'}
+
+function vProfile(){const r=rankInfo(),sel=Math.min(profSel<0?r.i:profSel,r.i),lk=false;
+  const played=Object.keys(S.m1).length+Object.keys(S.m2).length;
+  const st=[['Заданий сыграно',played+' из '+(M1.length+M2.length)],['Звёзд',(totalStars('m1')+totalStars('m2'))+' из '+(M1.length+M2.length)*3],['Верных про признаки',S.st.feat],['Серия дней',S.streak.n],['Рекорд блица',S.st.blitz],['Ошибок в журнале',Object.keys(S.journal).length]];
+  return '<div class="hero"><h1>Профиль</h1><p>У каждого ранга своя эмблема и свой цвет. Открытые ранги можно посмотреть, закрытые скрыты под замком.</p></div>'+
+  '<div class="profcols"><div class="card embcard" style="--rc:'+RC[sel]+';background:radial-gradient(circle at 50% 30%,color-mix(in srgb,'+RC[sel]+' 24%,var(--card)),var(--card) 72%)">'+
+  '<small class="tag" style="color:var(--rc)">Ранг '+(sel+1)+' из '+RANKS.length+' · '+esc(RSUB[sel])+'</small>'+
+  '<div class="emb'+(lk?' locked':'')+'" id="emb" data-act="emb" role="button" tabindex="0" aria-label="Эмблема ранга, нажмите">'+emblem(sel,lk)+'</div>'+
+  '<h2 class="rname">'+esc(RANKS[sel][1])+'</h2><p class="muted rdesc">'+(lk?'Откроется при '+RANKS[sel][0]+' XP. Вам не хватает '+(RANKS[sel][0]-S.xp)+'.':esc(RDESC[sel]))+'</p>'+
+  '<div class="xpbig"><span id="xpn" data-to="'+S.xp+'">'+(fresh?0:S.xp)+'</span> XP</div>'+
+  '<div class="meter"><i style="width:'+(fresh?0:r.pct)+'%" id="xpm" data-to="'+r.pct+'"></i></div>'+
+  '<p class="muted" style="font-size:.88rem">'+(r.next?'До «'+esc(r.nname)+'»: '+(r.next-S.xp)+' XP':'Высший ранг достигнут')+'</p></div>'+
+  '<div class="stack"><div class="card"><h3 style="margin-bottom:10px">Лестница рангов</h3><div class="ladder">'+RANKS.map((x,i)=>{const on=S.xp>=x[0];
+    if(!on)return '<button class="rung locked" style="--rc:'+RC[i]+'" data-act="prank" data-i="'+i+'" aria-label="Ранг закрыт, откроется при '+x[0]+' XP"><span class="mini lockic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b>Закрытый ранг</b><small>Откроется при '+x[0]+' XP</small></span></button>';
+    return '<button class="rung on'+(i===sel?' sel':'')+'" style="--rc:'+RC[i]+'" data-act="prank" data-i="'+i+'"><span class="mini">'+emblem(i,false,'m')+'</span><span><b>'+esc(x[1])+'</b><small>'+esc(RSUB[i])+' · '+x[0]+' XP</small></span></button>'}).join('')+'</div></div>'+
+  '<div class="card"><h3 style="margin-bottom:10px">Статистика</h3><div class="stats">'+st.map(a=>'<div><b>'+a[1]+'</b><small>'+a[0]+'</small></div>').join('')+'</div></div></div></div>'+
+  '<div class="sec"><h2>Награды</h2><span>'+Object.keys(S.badges).length+' из '+BADGES.length+'</span></div><div class="row">'+BADGES.map(b=>'<span class="chip" style="'+(S.badges[b.id]?'border-color:var(--gold);color:var(--acc)':'opacity:.5')+'">'+esc(b.n)+'</span>').join('')+'</div>'}
+function afterRender(){
+  if(scr==='profile'){const e=$('#emb');if(e){e.addEventListener('pointermove',ev=>{const b=e.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width-.5,y=(ev.clientY-b.top)/b.height-.5;e.style.setProperty('--rx',(-y*18)+'deg');e.style.setProperty('--ry',(x*18)+'deg')});e.addEventListener('pointerleave',()=>{e.style.setProperty('--rx','0deg');e.style.setProperty('--ry','0deg')});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pulse()}})}
+    if(fresh){fresh=false;const n=$('#xpn'),m=$('#xpm');if(n){const to=+n.dataset.to,still=S.set.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(still){n.textContent=to;m.style.width=m.dataset.to+'%'}else{const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100),ea=1-Math.pow(1-k,3);n.textContent=Math.round(to*ea);m.style.width=(m.dataset.to*ea)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}}}
+  if(scr==='uni'){const r=$('#xrr');if(r)r.value=uniP}}
+function pulse(){const e=$('#emb');if(!e)return;e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse');beep(true)}
+
+/* ---------- Университет ---------- */
+let uniP=50;const uniFlip={},uniChips={};
+const FUN=[
+ {n:'Байкал',drop:['название','глубина','место на карте','история'],keep:'Природный водоём в котловине',c:'Озеро'},
+ {n:'Юпитер',drop:['название','масса и размер','число спутников','Красное пятно'],keep:'Небесное тело, обращающееся вокруг звезды, круглое и доминирующее на своей орбите',c:'Планета'},
+ {n:'Эйфелева башня',drop:['название','город','высота 330 м','год постройки'],keep:'Высокое узкое сооружение, намного выше своей ширины',c:'Башня'}];
+const CH=[['мой',1,'принадлежность одному владельцу'],['с трещиной',1,'состояние одной вещи'],['стоит на столе',1,'место одной вещи'],['стеклянный',0,'материал: общий признак целого вида']];
+function lab(x,y,w,t,cls,ax,ay,side){const lx=side==='l'?x+w:x,tx=x+w/2;
+  return '<line class="cl '+cls+'" x1="'+lx+'" y1="'+(y+11)+'" x2="'+ax+'" y2="'+ay+'"/><circle class="cd '+cls+'" cx="'+ax+'" cy="'+ay+'" r="3"/><rect class="lb '+cls+'" x="'+x+'" y="'+y+'" width="'+w+'" height="22" rx="8"/><text class="lt '+cls+'" x="'+tx+'" y="'+(y+15)+'" text-anchor="middle">'+t+'</text>'}
+const GLASS='M120 40 L240 40 L224 222 Q223 232 213 232 L147 232 Q137 232 136 222 Z';
+function xray(){
+  const gr='<defs><linearGradient id="igw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe4f7"/><stop offset=".5" stop-color="#eaf4fc"/><stop offset="1" stop-color="#bcd7ee"/></linearGradient></defs>';
+  const real='<svg class="l" viewBox="0 0 420 440" aria-hidden="true">'+gr+'<rect width="420" height="440" fill="#f4f3ee"/>'+bottleReal()+
+   '<g class="igl"><path d="M110 200 L190 222"/><path d="M282 232 L240 244"/><path d="M122 330 L190 312"/><path d="M300 352 L250 330"/></g>'+
+   igChip(14,186,98,28,['Бренд Evian'])+igChip(282,214,128,40,['Особый рельеф','пластика'])+igChip(14,312,108,40,['Уникальная','царапина'])+igChip(300,340,96,28,['Блики света'])+'</svg>';
+  const bp='<svg class="l bp" viewBox="0 0 420 440" aria-hidden="true"><rect width="420" height="440" fill="#14202e"/>'+bottleSketch()+
+   '<g class="igl2"><path d="M286 66 L236 56"/><path d="M150 214 L206 240"/><path d="M150 296 L200 330"/></g>'+
+   '<text class="igw" x="292" y="60">Отверстие для</text><text class="igw" x="292" y="76">направленного</text><text class="igw" x="292" y="92">переливания</text>'+
+   '<text class="igw" x="146" y="212" text-anchor="end">Ёмкость</text><text class="igw" x="146" y="290" text-anchor="end">Удержание</text><text class="igw" x="146" y="306" text-anchor="end">жидкости</text></svg>';
+  return '<div class="xr" id="xr" style="--p:'+uniP+'%">'+real+bp+'<span class="xl"></span></div><input type="range" id="xrr" min="0" max="100" value="'+uniP+'" aria-label="Ползунок: слева вещь, справа понятие"><div class="xcap"><span>Вещь: одна конкретная бутылка со случайными деталями</span><span>Понятие «бутылка»: ёмкость с отверстием для направленного переливания</span></div>'}
+const BOT='M66 34 L94 34 L96 52 C96 70 128 78 128 112 L128 285 Q128 300 112 304 L48 304 Q32 300 32 285 L32 112 C32 78 64 70 64 52 Z';
+function igChip(x,y,w,h,lines,tx){return '<rect class="igc" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8"/>'+lines.map((t,k)=>'<text class="igct" x="'+(x+w/2)+'" y="'+(y+(h/2)-(lines.length-1)*8+k*16+5)+'" text-anchor="middle">'+t+'</text>').join('')}
+function bottleReal(){return '<g transform="translate(122 40) scale(1.1)"><path d="'+BOT+'" fill="url(#igw)" stroke="#8FB3D9" stroke-width="1.6"/>'+
+  '<rect x="60" y="8" width="40" height="28" rx="5" fill="#6EA0D8"/><path d="M64 14 H96 M64 20 H96 M64 26 H96" stroke="#4f83c0" stroke-width="1.2"/>'+
+  '<path d="M32 146 H128 V196 H32Z" fill="#F0B9C2" opacity=".9"/><path d="M32 146 L52 122 L68 140 L88 112 L110 138 L128 126 V146 H32Z" fill="#9CC3E8" opacity=".85"/>'+
+  '<path d="M44 168 H116" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M52 180 H108" stroke="#fff" stroke-width="2" opacity=".6"/>'+
+  '<path d="M36 214 L70 260 L48 292 M124 218 L88 262 L110 296 M60 204 L100 270 M100 204 L60 270" stroke="#BCD4EC" stroke-width="1.1" fill="none" opacity=".75"/>'+
+  '<path d="M50 236 Q62 244 74 262" stroke="#6b7f95" stroke-width="1.3" fill="none"/>'+
+  '<path d="M42 118 L48 290" stroke="#fff" stroke-width="5" opacity=".6" stroke-linecap="round"/><path d="M112 232 L112 276" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/></g>'}
+function bottleSketch(){const L='stroke="#D9E6F2" fill="none" stroke-width="1.5"';
+  return '<g transform="translate(122 40) scale(1.1)"><path d="'+BOT+'" '+L+' fill="rgba(255,255,255,.03)"/>'+
+  '<rect x="60" y="8" width="40" height="28" rx="5" '+L+'/><path d="M64 15 H96 M64 22 H96 M64 29 H96" '+L+' opacity=".7"/>'+
+  '<ellipse cx="80" cy="112" rx="48" ry="7" '+L+' stroke-dasharray="4 4" opacity=".8"/><ellipse cx="80" cy="168" rx="48" ry="7" '+L+' stroke-dasharray="4 4" opacity=".8"/>'+
+  '<path d="M32 168 V285 Q32 300 48 304 H112 Q128 300 128 285 V168 Q80 176 32 168Z" fill="rgba(110,160,210,.28)" stroke="none"/><ellipse cx="80" cy="298" rx="48" ry="7" '+L+' stroke-dasharray="4 4" opacity=".6"/>'+
+  '<path d="M80 36 V300" '+L+' stroke-dasharray="3 6" opacity=".35"/></g>'}
+function igPanel2(){return '<svg viewBox="0 0 420 440" class="igsvg" aria-hidden="true"><defs><linearGradient id="igw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe4f7"/><stop offset=".5" stop-color="#eaf4fc"/><stop offset="1" stop-color="#bcd7ee"/></linearGradient>'+
+  '<clipPath id="igl"><rect x="0" y="0" width="210" height="440"/></clipPath><clipPath id="igr"><rect x="210" y="0" width="210" height="440"/></clipPath></defs>'+
+  '<g clip-path="url(#igl)">'+bottleReal()+'</g><g clip-path="url(#igr)">'+bottleSketch()+'</g>'+
+  '<rect x="206" y="40" width="62" height="352" rx="10" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/>'+
+  '<rect x="268" y="176" width="140" height="30" rx="6" fill="#223347" stroke="#3f5872"/><text x="338" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" letter-spacing=".4">АБСТРАГИРОВАНИЕ</text>'+
+  '<text class="igw" x="274" y="228">Отсечение</text><text class="igw" x="276" y="244">второстепенного</text><text class="igw" x="276" y="260">для выявления сути.</text></svg>'}
+function igPanel1(){return '<svg viewBox="0 0 420 440" class="igsvg" role="img" aria-label="Бутылка с лишними деталями"><defs><linearGradient id="igw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe4f7"/><stop offset=".5" stop-color="#eaf4fc"/><stop offset="1" stop-color="#bcd7ee"/></linearGradient></defs>'+bottleReal()+
+  '<g class="igl"><path d="M110 200 L190 222"/><path d="M282 232 L240 244"/><path d="M122 330 L190 312"/><path d="M300 352 L250 330"/></g>'+
+  igChip(14,186,98,28,['Бренд Evian'])+igChip(282,214,128,40,['Особый рельеф','пластика'])+igChip(14,312,108,40,['Уникальная','царапина'])+igChip(300,340,96,28,['Блики света'])+'</svg>'}
+function igPanel3(){return '<svg viewBox="0 0 420 440" class="igsvg" role="img" aria-label="Эскиз бутылки с подписями свойств">'+bottleSketch()+
+  '<g class="igl2"><path d="M286 66 L236 56"/><path d="M150 214 L206 240"/><path d="M150 296 L200 330"/></g>'+
+  '<text class="igw" x="292" y="60">Отверстие для</text><text class="igw" x="292" y="76">направленного</text><text class="igw" x="292" y="92">переливания</text>'+
+  '<text class="igw" x="146" y="212" text-anchor="end">Ёмкость</text><text class="igw" x="146" y="290" text-anchor="end">Удержание</text><text class="igw" x="146" y="306" text-anchor="end">жидкости</text></svg>'}
+function igFunnel(){return '<svg class="igf" viewBox="0 0 120 60" aria-hidden="true"><g stroke="#9aa" stroke-width="1.5" opacity=".7"><path d="M2 14 H22 M6 24 H24 M2 34 H22"/></g><path d="M30 8 H68 L54 30 V50 L44 46 V30 Z" fill="#f4f4f0" stroke="#333" stroke-width="2" stroke-linejoin="round"/><g stroke="#555" stroke-width="2" fill="none"><path d="M76 24 H108 M100 18 L108 24 L100 30"/><path d="M76 38 H108 M100 32 L108 38 L100 44" opacity=".6"/></g></svg>'}
+function igImg(k){
+  if(k==='moon')return '<svg class="igi" viewBox="0 0 100 80"><rect width="100" height="80" fill="#050505"/><circle cx="50" cy="40" r="30" fill="#bdbdbd"/><circle cx="40" cy="32" r="6" fill="#8c8c8c"/><circle cx="58" cy="50" r="8" fill="#9a9a9a"/><circle cx="62" cy="28" r="4" fill="#8c8c8c"/><circle cx="38" cy="52" r="4" fill="#a2a2a2"/></svg>';
+  if(k==='sat')return '<svg class="igi" viewBox="0 0 100 80"><rect width="100" height="80" fill="#0e2744"/><circle cx="30" cy="100" r="62" fill="#1e5f95"/><circle cx="30" cy="100" r="62" fill="none" stroke="#6CE5F0" stroke-opacity=".5"/><ellipse cx="50" cy="40" rx="42" ry="24" fill="none" stroke="#9fc3e6" stroke-dasharray="3 3" transform="rotate(-20 50 40)"/><g transform="translate(66 24) rotate(-20)"><rect x="-4" y="-4" width="8" height="8" fill="#e8e8e8"/><rect x="-16" y="-2" width="10" height="4" fill="#5b8ee6"/><rect x="6" y="-2" width="10" height="4" fill="#5b8ee6"/></g></svg>';
+  if(k==='kr')return '<svg class="igi" viewBox="0 0 100 80"><defs><linearGradient id="igs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb0e6"/><stop offset="1" stop-color="#dfe9f4"/></linearGradient></defs><rect width="100" height="80" fill="url(#igs)"/><rect y="58" width="100" height="22" fill="#3d6aa0"/><rect x="0" y="50" width="100" height="14" fill="#a63a2a"/><path d="M0 50 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v3 h4" fill="#a63a2a"/><rect x="42" y="26" width="12" height="26" fill="#b84a38"/><path d="M40 27 L48 8 L56 27Z" fill="#2f7a55"/><rect x="18" y="34" width="14" height="18" fill="#c85a44"/><path d="M16 35 L25 20 L34 35Z" fill="#2f7a55"/><rect x="70" y="36" width="16" height="16" fill="#c85a44"/><circle cx="78" cy="30" r="8" fill="#e0b43c"/></svg>';
+  return '<svg class="igi" viewBox="0 0 100 80"><rect width="100" height="80" fill="#14315a"/><g fill="none" stroke="#6f93c4" stroke-width="1"><circle cx="50" cy="40" r="10"/><circle cx="50" cy="40" r="22"/><circle cx="50" cy="40" r="34"/><path d="M50 40 L50 4 M50 40 L86 40 M50 40 L50 76 M50 40 L14 40 M50 40 L76 14 M50 40 L76 66 M50 40 L24 66 M50 40 L24 14"/></g></svg>'}
+function vUni(){
+  const key='<svg class="igk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="13" cy="27" r="8" fill="none" stroke="#5a6672" stroke-width="2"/><path d="M19 21 L35 5 M29 11 L33 15 M24 16 L27 19" stroke="#5a6672" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+  const ev=(a,n,b,c,d,e)=>'<div class="evc">'+igImg(a)+'<div class="evt"><small>Имя собственное:</small><b>'+n+'</b></div>'+igFunnel()+igImg(b)+'<div class="evt"><small>Понятие:</small><b>'+c+'</b></div></div>';
+  let h='<div class="hero"><h1>Университет</h1></div>';
+  h+='<div class="ig"><div class="igh"><h2>Искусство видеть суть: Эскиз предмета мысли</h2><p>Понятие — это не физическая вещь с её уникальными чертами, а архитектурная мысль о классе предметов, очищенная от информационного шума.</p></div>'+
+   '<div class="igrow"><div class="igp p1"><h3>Мир вещей (Референт)</h3>'+igPanel1()+'<p class="cap"><b>Единичный предмет.</b> Внимание захвачено бесконечным множеством уникальных, но несущественных деталей.</p></div>'+
+   '<div class="igp p2"><h3 class="split">Когнитивный рентген (Процесс)</h3>'+igPanel2()+'</div>'+
+   '<div class="igp p3"><h3>Мир мыслей (Понятие)</h3>'+igPanel3()+'<p class="cap"><b>Эскиз предмета мысли.</b> Только те определяющие свойства, которые делают предмет тем, чем он является по своей сути. Изучив этот эскиз, мы понимаем устройство всех бутылок во Вселенной.</p></div></div>'+
+   '<div class="igev"><div class="evh">ДОКАЗАТЕЛЬНАЯ БАЗА</div><div class="evg">'+ev('moon','Луна','sat','Спутник планеты')+ev('kr','Москва','map','Город (Мегаполис)')+'</div></div>'+
+   '<div class="igkey">'+key+'<p>Как только мы добавляем к понятию уточняющие детали (имя, бренд, уникальность) — мы покидаем зону чистого понятия и формируем суждение. Понятие не может быть единичным; это всегда всеобъемлющий эскиз класса предметов.</p></div></div>';
+  h+='<div class="card" style="margin-top:18px"><h2>1. Рентген мысли</h2><p class="muted" style="margin:6px 0 14px">Сдвигайте ползунок. Слева вещь, справа то, что остаётся после отбрасывания случайного.</p>'+xray()+'</div>';
+  return h}
+
+/* ---------- рендер ---------- */
+function render(){renderTop();const v=$('#view');v.className='s-'+scr;
+  const m={hub:vHub,m1:()=>vMap('m1'),m2:()=>vMap('m2'),play:vPlay,result:vResult,journal:vJournal,awards:vAwards,settings:vSettings,profile:vProfile,uni:vUni};
+  let h=m[scr]();if(scr!=='hub'&&scr!=='play'&&scr!=='result')h='<div class="row" style="margin-bottom:10px"><button class="btn" data-act="hub">← На главную</button></div>'+h;
+  v.innerHTML=h;afterRender()}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)}
+function applyTheme(){const r=document.documentElement;if(S.set.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.set.theme);document.body.classList.toggle('nomo',!!S.set.motion);sky.refresh()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;if(e.target.closest('[data-stop]')&&b.classList.contains('ov'))return;
+  const a=b.dataset.act,d=b.dataset;
+  switch(a){
+   case'hub':go('hub');break;case'uni':go('uni');break;case'unitest':startUni();break;case'bottle':startM1('bottle');break;
+   case'theme':{const o=['auto','dark','light','ny'];S.set.theme=o[(o.indexOf(S.set.theme)+1)%4];save();applyTheme();render();toast('Тема: '+THN[S.set.theme]);break}case'm1':case'm2':if(d.id){a==='m1'?startM1(d.id):startM2(d.id)}else go(a);break;
+   case'blitz':startBlitz();break;case'daily':startDaily();break;case'journal':go('journal');break;case'awards':go('awards');break;case'settings':go('settings');break;
+   case'drill':startDrill();break;case'ans':answer(+d.i);break;case'next':next();break;
+   case'hint':R.hint=true;render();break;
+   case'back':clearT();go(R&&R.back?R.back:'hub');break;
+   case'again':R.again();break;case'nextm':R.next();break;
+   case'help':$('#layer').innerHTML=helpModal();break;
+   case'closehelp':$('#layer').innerHTML='';S.seen=true;save();break;
+   case'set':{const v=d.v==='true'?true:d.v==='false'?false:d.v;S.set[d.k]=v;save();applyTheme();render();break}
+   case'profile':go('profile');break;case'uni':go('uni');break;
+   case'theme':{const o=['auto','dark','light','ny'];S.set.theme=o[(o.indexOf(S.set.theme)+1)%4];save();applyTheme();render();break}
+   case'prank':if(+d.i>rankInfo().i){toast('Откроется при '+RANKS[+d.i][0]+' XP');break}profSel=+d.i;render();break;case'emb':pulse();break;
+   case'flip':uniFlip[d.i]=1;render();break;case'chip':uniChips[d.i]=!uniChips[d.i];render();break;
+   case'reset':if(!confirmReset){confirmReset=true;render()}else{confirmReset=false;S=def();save();applyTheme();toast('Прогресс стёрт');go('hub')}break}});
+document.addEventListener('input',e=>{if(e.target.id==='xrr'){uniP=+e.target.value;const x=$('#xr');if(x)x.style.setProperty('--p',uniP+'%')}});
+document.addEventListener('keydown',e=>{
+  if(scr!=='play'||!R||e.ctrlKey||e.metaKey||e.altKey)return;const q=curQ();if(!q)return;
+  if(!R.locked){let i=-1;if(q.type==='bin'){if(e.key==='ArrowLeft'||e.key==='1')i=0;if(e.key==='ArrowRight'||e.key==='2')i=1}else if(/^[1-4]$/.test(e.key))i=+e.key-1;
+    if(i>=0&&i<(q.labels||q.opts).length){e.preventDefault();answer(i)}}
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&R.kind!=='blitz'){e.preventDefault();next()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#layer').innerHTML){$('#layer').innerHTML=''}});
+
+document.addEventListener('input',e=>{if(e.target.id==='xr'){const x=e.target.closest('.card').querySelector('.xray');if(x)x.style.setProperty('--x',e.target.value+'%')}});
+/* ---------- звёздное небо ---------- */
+const sky=(function(){const c=$('#sky'),x=c.getContext('2d');let W=0,H=0,st=[],fl=[],col='rgba(255,255,255,.8)',pa=.5,snow=false,raf=0,last=0;
+  const still=()=>S.set.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;
+    st=Array.from({length:Math.min(150,Math.floor(W*H/9000))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,p:Math.random()*6.3,s:Math.random()*.002+.0006}));
+    fl=Array.from({length:Math.min(120,Math.floor(W*H/12000))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.8,v:Math.random()*18+10,p:Math.random()*6.3}))}
+  function refresh(){const cs=getComputedStyle(document.documentElement);col=cs.getPropertyValue('--star').trim()||col;pa=parseFloat(cs.getPropertyValue('--pa'))||.5;snow=document.documentElement.getAttribute('data-theme')==='ny';draw(performance.now())}
+  function draw(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;x.clearRect(0,0,W,H);const moving=!still();
+    if(snow){x.fillStyle='#fff';fl.forEach(f=>{if(moving){f.y+=f.v*dt;f.x+=Math.sin(t/1500+f.p)*10*dt;if(f.y>H+6){f.y=-6;f.x=Math.random()*W}}x.globalAlpha=.35+f.r/4;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()});x.globalAlpha=1;return}
+    const px=moving?((t/1000*5)%(W+360))-180:W*.82,py=H*.2+(moving?Math.sin(t/9000)*18:0),r=Math.min(70,W*.12);
+    x.save();x.globalAlpha=pa;const g=x.createRadialGradient(px-r*.3,py-r*.3,r*.1,px,py,r);g.addColorStop(0,'#9d86ff');g.addColorStop(.6,'#5B3FD0');g.addColorStop(1,'#1a1250');
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,6.283);x.fill();x.strokeStyle='rgba(108,229,240,.8)';x.lineWidth=2;x.beginPath();x.ellipse(px,py,r*1.7,r*.38,-.35,0,6.283);x.stroke();x.restore();
+    x.fillStyle=col;st.forEach(s=>{x.globalAlpha=moving?.35+.65*Math.abs(Math.sin(t*s.s+s.p)):.7;x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()});x.globalAlpha=1}
+  function loop(t){draw(t);raf=requestAnimationFrame(loop)}
+  function start(){cancelAnimationFrame(raf);if(!still()&&!document.hidden)raf=requestAnimationFrame(loop);else draw(performance.now())}
+  addEventListener('resize',()=>{size();start()});document.addEventListener('visibilitychange',start);
+  return{init(){size();refresh();start()},refresh(){refresh();start()}}})();
+
+/* ---------- запуск ---------- */
+applyTheme();sky.init();render();
+if(!S.seen){$('#layer').innerHTML=helpModal()}
+})();
+
+</script>
+
+</body></html>
