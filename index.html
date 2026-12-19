@@ -376,6 +376,15 @@ body.nomo *{animation:none!important;transition:none!important}
 @keyframes gtt{0%{opacity:0;transform:translateY(16px)}25%,70%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes gatefade{0%,70%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (max-width:640px){.hand{font-size:2rem}.gt b{font-size:3rem}.campus{padding:12px}.board{padding:8px;border-width:7px}}
+
+.side.dip{border-color:var(--gold)}.side.dip.lk{opacity:.7}
+.dipf label{font-weight:600;display:block;margin-bottom:8px}.dipf input{flex:1;min-width:200px;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:inherit}
+.dipv img{width:100%;height:auto;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+@media print{#top,.hero,.dipf,.dipv .row,.dipv p,.row,canvas,#garland{display:none!important}body{background:#fff}.dipv{border:0;box-shadow:none;padding:0}.dipv img{width:100%;box-shadow:none}}
+.rooms button.lk{opacity:.7}.campus.rdean{background:linear-gradient(180deg,#6B4A32,#3F2A1C);color:#F4E6D2}
+.dean{background:#E9DCC3;color:#3B2417;border:8px solid #5A3B22;border-radius:6px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:760px;margin:0 auto}
+.dean .dipf,.dean .dipv{background:#FBF6E8;color:#1b1b1b;border-color:#cfc6b0}.dean .dipf input{background:#fff;color:#1b1b1b}.dean .muted{color:#5b5547}.deanp{margin:0 0 12px}
+@media print{.chead,.cfoot,.leaves,.cgrain,.dean>h2,.deanp{display:none!important}.campus{background:#fff!important;box-shadow:none}.dean{border:0;box-shadow:none;background:#fff;padding:0}}
 </style>
 
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -390,7 +399,7 @@ body.nomo *{animation:none!important;transition:none!important}
 // Банк заданий. Режим 1: «Удали признак». Режим 2: «Сборка понятия».
 const KIND={ok:'Верно',far:'Слишком далёкий род',alien:'Чужой род',narrow:'Слишком узко',wide:'Слишком широко',noise:'Несущественный признак',circle:'Порочный круг'};
 const GWHY={far:'Верно по смыслу, но это не ближайший род: между ним и понятием есть промежуточный род.',alien:'Понятие не относится к этому роду.',narrow:'Это вид, а не род: часть предметов понятия в него не входит.'};
-const LEVELS={1:'Ближняя орбита',2:'Средняя орбита',3:'Дальний космос'};
+const LEVELS={1:'Ближняя орбита',2:'Переходная орбита',3:'Средняя орбита'};
 
 const M1=[
 // ---------- Уровень 1 ----------
@@ -975,7 +984,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- сохранение ---------- */
 const KEY='signal-noise-v1';
-const def=()=>({camp:1,xp2:0,c1done:false,xp:0,m1:{},m2:{},uni:{stars:0,best:0},journal:{},badges:{},streak:{last:'',n:0},daily:{date:'',score:0},
+const def=()=>({dname:'',c1date:'',camp:1,xp2:0,c1done:false,xp:0,m1:{},m2:{},uni:{stars:0,best:0},journal:{},badges:{},streak:{last:'',n:0},daily:{date:'',score:0},
   set:{sound:true,theme:'auto',motion:false},st:{feat:0,drill:0,blitz:0,perfect:0,daily:0},seen:false});
 function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
 let S=def();
@@ -990,11 +999,16 @@ const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dkey(new Date());
 const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
+const TIERS={umbrella:1,key:1,alarm:1,hammer:1,door:1,backpack:1,fridge:2,glasses:2,bottle:2,axe:2,bike:2,book:2,laptop:3,car:3,phone:3,plane:3,scales:3,
+ clock:1,scissors:1,triangle:1,lamp:1,bridge:2,house:2,mammal:2,bird:2,parallelogram:3,prime:3,island:3,rainbow:3,
+ kettle:1,ladder:1,notebook:1,bench:1,mirror:2,pot:2,washer:2,thermo:2,printer:3,microscope:3,tv:3,trafficlight:3,
+ tree:1,lake:1,magnet:1,verb:2,sentence:2,volcano:2,planet:3,isosceles:3,rhombus:3,antonym:3};
+[M1,M2].concat(typeof M1B!=='undefined'?[M1B,M2B]:[]).forEach(a=>{for(let i=a.length-1;i>=0;i--){const t=TIERS[a[i].id];if(!t)a.splice(i,1);else a[i].lv=t}});
 const A1=M1.concat(typeof M1B!=='undefined'?M1B:[]),A2=M2.concat(typeof M2B!=='undefined'?M2B:[]);
 const byId1=Object.fromEntries(A1.map(o=>[o.id,o])),byId2=Object.fromEntries(A2.map(c=>[c.id,c]));
 let CM1=[],CM2=[];
 const XP=()=>S.camp===2?S.xp2:S.xp,xk=()=>S.camp===2?'xp2':'xp';
-function checkC1(){if(S.c1done)return false;const ok=A1.concat(A2).filter(x=>(x.camp||1)===1).every(x=>{const r=(x.fn?S.m1:S.m2)[x.id];return r&&r.stars>0});if(ok){S.c1done=true;return true}return false}
+function checkC1(){if(S.c1done)return false;const ok=A1.concat(A2).filter(x=>(x.camp||1)===1).every(x=>{const r=(x.fn?S.m1:S.m2)[x.id];return r&&r.stars>0});if(ok){S.c1done=true;S.c1date=today();return true}return false}
 function setCamp(){if(S.camp===2&&!S.c1done)S.camp=1;const c=S.camp===2?2:1;CM1=A1.filter(o=>(o.camp||1)===c);CM2=A2.filter(o=>(o.camp||1)===c);
   RANKS=c===2?RK2:RK1;RC=c===2?RC2:RC1;RSUB=c===2?RSUB2:RSUB1;RDESC=c===2?RDESC2:RDESC1}
 function switchCamp(c){if(c===2&&!S.c1done){toast('Кампания 2 откроется, когда в кампании 1 будет хотя бы по одной звезде в каждом задании');return}
@@ -1002,8 +1016,8 @@ function switchCamp(c){if(c===2&&!S.c1done){toast('Кампания 2 откро
 function campSw(){const lk=!S.c1done;return '<div class="cswitch" role="group" aria-label="Кампания"><button class="'+(S.camp!==2?'on':'')+'" data-act="camp" data-c="1">Кампания 1</button><button class="'+(S.camp===2?'on':'')+(lk?' lk':'')+'" data-act="camp" data-c="2">'+(lk?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> ':'')+'Кампания 2</button></div>'}
 
 /* ---------- ранги ---------- */
-const RK1=[[0,'Космическая пыль'],[250,'Искра сознания'],[750,'Звезда'],[1600,'Созвездие'],[2800,'Галактика сути'],[4200,'Вселенский Разум']];
-const RK2=[[0,'Искатель'],[200,'Наблюдатель'],[600,'Маяк'],[1300,'Призма'],[2200,'Древо смыслов'],[3100,'Ядро сути']];
+const RK1=[[0,'Космическая пыль'],[170,'Искра сознания'],[500,'Звезда'],[1050,'Созвездие'],[1850,'Галактика сути'],[2800,'Вселенский Разум']];
+const RK2=[[0,'Искатель'],[130,'Наблюдатель'],[400,'Маяк'],[870,'Призма'],[1500,'Древо смыслов'],[2100,'Ядро сути']];
 let RANKS=RK1;
 function rankInfo(){let i=0;RANKS.forEach((r,k)=>{if(XP()>=r[0])i=k});const cur=RANKS[i],nx=RANKS[i+1];
   return{name:cur[1],i,next:nx?nx[0]:null,pct:nx?Math.round((XP()-cur[0])/(nx[0]-cur[0])*100):100,nname:nx?nx[1]:''}}
@@ -1090,6 +1104,7 @@ function vHub(){const jn=Object.keys(S.journal).length,bn=Object.keys(S.badges).
   tile('awards','Награды','Значки за точность и постоянство',bn+'/'+BADGES.length)+'</div></section>'+
   '<aside class="stack"><button class="side uni" data-act="uni">'+uniScene()+'<span class="sb"><small class="tag">Локация · колонка знаний</small><h3>Университет</h3><span>Как из вещи получается понятие: эскиз предмета мысли и рентген мысли.</span><span class="big">Войти →</span></span></button>'+
   '<button class="side" data-act="profile"><small class="tag">Профиль</small><h3>'+esc(r.name)+'</h3><span class="meter"><i style="width:'+r.pct+'%"></i></span><span class="big">'+XP()+' XP · открыть →</span></button></aside></div>'}
+function dipCard(){const ok=S.c1done;return '<button class="side dip'+(ok?'':' lk')+'" data-act="diploma"><small class="tag">Награда за кампанию 1</small><h3>'+(ok?'':'🔒 ')+'Диплом</h3><span>'+(ok?'Впишите своё имя и скачайте диплом.':'Откроется, когда в каждом задании кампании 1 будет хотя бы одна звезда.')+'</span><span class="big">'+(ok?'Получить →':'Закрыто')+'</span></button>'}
 function tile(act,h,s,b){return '<button class="tile" data-act="'+act+'"><h3>'+h+'</h3><small>'+s+'</small><span class="big">'+b+'</span></button>'}
 
 function vMap(m){const list=m==='m1'?CM1:CM2;let h='<div class="hero"><h1>'+(m==='m1'?'Удали признак':'Сборка понятия')+'</h1><p>'+
@@ -1213,6 +1228,38 @@ const BADGES=[
  {id:'work',n:'Работа над ошибками',d:'10 верных ответов в разборе.',f:()=>S.st.drill>=10},
  {id:'tour',n:'Большой обзор',d:'20 заданий с хотя бы одной звездой.',f:()=>[...Object.values(S.m1),...Object.values(S.m2)].filter(r=>r.stars>0).length>=20}];
 function checkBadges(){const n=[];BADGES.forEach(b=>{if(!S.badges[b.id]&&b.f()){S.badges[b.id]=today();n.push(b)}});return n}
+function dipStats(){const l1=A1.filter(x=>(x.camp||1)===1),l2=A2.filter(x=>(x.camp||1)===1);
+  const st=l1.reduce((a,x)=>a+((S.m1[x.id]||{}).stars||0),0)+l2.reduce((a,x)=>a+((S.m2[x.id]||{}).stars||0),0);return{n:l1.length+l2.length,st,max:(l1.length+l2.length)*3}}
+function uniDean(){return '<div class="dean"><h2 class="hand" style="margin-bottom:6px">Кабинет ректора</h2><p class="deanp">Впишите имя так, как оно должно стоять в дипломе.</p><div class="card dipf"><label for="dn">Имя и фамилия</label><div class="row"><input id="dn" maxlength="40" autocomplete="off" placeholder="Например, Анна Иванова" value="'+esc(S.dname||'')+'"><button class="btn pri" data-act="dipmake">Оформить диплом</button></div><p class="muted" id="dmsg"></p></div><div id="dipout"></div></div>'}
+function drawDip(name){const W=1600,H=1130,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),SF='Georgia,"Times New Roman",serif',st=dipStats();
+  g.fillStyle='#FBF6E8';g.fillRect(0,0,W,H);
+  g.strokeStyle='#1F2A44';g.lineWidth=14;g.strokeRect(40,40,W-80,H-80);g.strokeStyle='#B8892B';g.lineWidth=3;g.strokeRect(68,68,W-136,H-136);g.lineWidth=1.5;g.strokeRect(80,80,W-160,H-160);
+  [[80,80],[W-80,80],[80,H-80],[W-80,H-80]].forEach(p=>{g.fillStyle='#B8892B';g.beginPath();g.arc(p[0],p[1],9,0,7);g.fill()});
+  g.textAlign='center';g.fillStyle='#1F2A44';
+  g.font='600 30px '+SF;g.fillText('УНИВЕРСИТЕТ ЛОГИКИ «СИГНАЛ И ШУМ»',W/2,170);
+  g.fillStyle='#B8892B';g.fillRect(W/2-120,195,240,3);
+  g.fillStyle='#1F2A44';g.font='700 130px '+SF;g.fillText('ДИПЛОМ',W/2,340);
+  g.font='italic 32px '+SF;g.fillText('выдан',W/2,420);
+  let fs=96;g.font='700 '+fs+'px '+SF;while(g.measureText(name).width>W-300&&fs>40){fs-=4;g.font='700 '+fs+'px '+SF}
+  g.fillText(name,W/2,520);g.fillStyle='#B8892B';g.fillRect(260,552,W-520,2);g.fillStyle='#1F2A44';
+  g.font='30px '+SF;
+  ['в подтверждение того, что пройден полный курс «Понятие» по программе:','выделение существенных и несущественных признаков предмета;','построение определения через ближайший род и видовое отличие;','проверка определения в обе стороны: не слишком широкое и не слишком узкое.'].forEach((t,i)=>g.fillText(t,W/2,625+i*46));
+  g.font='600 30px '+SF;g.fillText('Выполнено заданий: '+st.n+' из '+st.n+'.   Звёзд: '+st.st+' из '+st.max+'.',W/2,860);
+  const d=S.c1date||today(),dd=d.split('-').reverse().join('.');
+  g.textAlign='left';g.font='26px '+SF;g.fillText('Дата выдачи: '+dd,150,1000);g.fillStyle='#1F2A44';g.fillRect(150,1012,300,1.5);
+  g.textAlign='right';g.fillText('Ректор',W-150,1000);g.fillRect(W-520,960,370,1.5);
+  g.textAlign='center';g.strokeStyle='#B8892B';g.lineWidth=4;g.beginPath();g.arc(W/2,985,70,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(W/2,985,58,0,7);g.stroke();g.fillStyle='#B8892B';g.font='700 15px '+SF;g.fillText('УНИВЕРСИТЕТ',W/2,980);g.fillText('ЛОГИКИ',W/2,1002);
+  return c}
+let dipCanvas=null;
+async function saveDip(){if(!dipCanvas)return;const msg=$('#dmsg');
+  const blob=await new Promise(r=>dipCanvas.toBlob(r,'image/png'));if(!blob)return;
+  let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:'diplom.png',data:blob});toast('Диплом сохранён')}catch(e){if(e&&e.code==='declined')return;if(msg)msg.textContent='Не удалось сохранить: '+((e&&e.message)||'ошибка')+'. Нажмите на диплом и удерживайте, чтобы сохранить картинку.'}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='diplom.png';document.body.appendChild(a);a.click();a.remove()}
+function makeDip(){const inp=$('#dn'),msg=$('#dmsg'),n=(inp.value||'').replace(/\s+/g,' ').trim();
+  if(n.length<2){msg.textContent='Введите имя, минимум 2 символа.';return}
+  S.dname=n;save();const c=drawDip(n),url=c.toDataURL('image/png');dipCanvas=c;
+  $('#dipout').innerHTML='<div class="card dipv"><img alt="Диплом: '+esc(n)+'" src="'+url+'"><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="dipsave">Скачать PNG</button><button class="btn" data-act="dipprint">Печать / PDF</button></div><p class="muted" style="text-align:center">Если скачивание не сработало, нажмите на диплом и удерживайте или откройте игру в обычном браузере.</p></div>'}
 function vAwards(){return '<div class="hero"><h1>Награды</h1><p>Получено '+Object.keys(S.badges).length+' из '+BADGES.length+'.</p></div><div class="stack">'+
   BADGES.map((b,i)=>{const on=!!S.badges[b.id];return '<div class="card bd '+(on?'on':'off')+'"><div class="ic">'+(on?'★':i+1)+'</div><div><h3>'+esc(b.n)+'</h3><p>'+esc(b.d)+'</p></div></div>'}).join('')+'</div>'}
 
@@ -1401,11 +1448,11 @@ function gate(){return '<div class="gate" id="gate" data-act="skipgate" role="bu
 function uniLab(){return '<div class="lab"><div class="beam" aria-hidden="true"></div><div class="mote m1"></div><div class="mote m2"></div><div class="mote m3"></div><div class="mote m4"></div><div class="screen"><div class="pin"></div><div class="card labcard"><h2>1. Рентген мысли</h2><p class="muted" style="margin:6px 0 14px">Сдвигайте ползунок. Слева вещь, справа то, что остаётся после отбрасывания случайного.</p>'+xray()+'</div></div>'+
   '<div class="desks" aria-hidden="true"><i></i><i></i><i></i></div></div>'}
 function vUni(){
-  const hall=uniRoom!=='lab';
+  const rm=uniRoom==='lab'||uniRoom==='dean'?uniRoom:'hall',hall=rm==='hall';
   const still=S.set.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let h='<div class="campus '+(hall?'rhall':'rlab')+'">'+leaves()+'<div class="cgrain" aria-hidden="true"></div>'+
-  '<div class="chead"><span class="hand">Кампус</span><div class="rooms" role="tablist"><button role="tab" aria-selected="'+hall+'" class="'+(hall?'on':'')+'" data-act="room" data-r="hall"><b>Главный зал</b><small>теория</small></button><button role="tab" aria-selected="'+!hall+'" class="'+(!hall?'on':'')+'" data-act="room" data-r="lab"><b>Аудитория</b><small>лаборатория</small></button></div></div>'+
-  '<div class="cwall"><div class="lamp" aria-hidden="true"><i></i></div>'+(hall?'<div class="board">'+uniHall()+'</div>':uniLab())+'</div>'+
+  let h='<div class="campus '+(hall?'rhall':'rlab')+(rm==='dean'?' rdean':'')+'">'+leaves()+'<div class="cgrain" aria-hidden="true"></div>'+
+  '<div class="chead"><span class="hand">Кампус</span><div class="rooms" role="tablist"><button role="tab" aria-selected="'+hall+'" class="'+(hall?'on':'')+'" data-act="room" data-r="hall"><b>Главный зал</b><small>теория</small></button><button role="tab" aria-selected="'+(rm==='lab')+'" class="'+(rm==='lab'?'on':'')+'" data-act="room" data-r="lab"><b>Аудитория</b><small>лаборатория</small></button><button role="tab" aria-selected="'+(rm==='dean')+'" class="'+(rm==='dean'?'on':'')+(S.c1done?'':' lk')+'" data-act="room" data-r="dean"><b>'+(S.c1done?'':'🔒 ')+'Кабинет ректора</b><small>диплом</small></button></div></div>'+
+  '<div class="cwall"><div class="lamp" aria-hidden="true"><i></i></div>'+(hall?'<div class="board">'+uniHall()+'</div>':rm==='lab'?uniLab():uniDean())+'</div>'+
   '<div class="cfoot"><button class="btn" data-act="room" data-r="'+(hall?'lab':'hall')+'">'+(hall?'Пройти в аудиторию →':'← Вернуться в главный зал')+'</button></div>'+
   (uniIntro&&!still?gate():'')+'</div>';
   uniIntro=false;return h}
@@ -1428,7 +1475,7 @@ document.addEventListener('click',e=>{
    case'drill':startDrill();break;case'ans':answer(+d.i);break;case'next':next();break;
    case'hint':R.hint=true;render();break;
    case'back':clearT();go(R&&R.back?R.back:'hub');break;
-   case'room':uniRoom=d.r;render();window.scrollTo(0,0);break;case'skipgate':{const g=$('#gate');if(g)g.remove();break}case'camp':if(d.seen){S.c2seen=true}switchCamp(+d.c);if(d.seen)go('hub');break;case'again':R.again();break;case'nextm':R.next();break;
+   case'dipmake':makeDip();break;case'dipsave':saveDip();break;case'dipprint':window.print();break;case'room':if(d.r==='dean'&&!S.c1done){toast('Кабинет ректора откроется, когда в каждом задании кампании 1 будет хотя бы одна звезда');break}uniRoom=d.r;render();window.scrollTo(0,0);break;case'skipgate':{const g=$('#gate');if(g)g.remove();break}case'camp':if(d.seen){S.c2seen=true}switchCamp(+d.c);if(d.seen)go('hub');break;case'again':R.again();break;case'nextm':R.next();break;
    case'help':$('#layer').innerHTML=helpModal();break;
    case'closehelp':$('#layer').innerHTML='';S.seen=true;save();break;
    case'set':{const v=d.v==='true'?true:d.v==='false'?false:d.v;S.set[d.k]=v;save();applyTheme();render();break}
